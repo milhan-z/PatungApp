@@ -1,36 +1,178 @@
+@php
+    $user = auth()->user();
+    $houseNav = $currentHouse ? [
+        ['Beranda', 'home', route('houses.show', $currentHouse), request()->routeIs('houses.show')],
+        ['Pengeluaran', 'receipt', route('houses.expenses.index', $currentHouse), request()->routeIs('houses.expenses.*')],
+        ['Saldo', 'scale', route('houses.balances', $currentHouse), request()->routeIs('houses.balances')],
+        ['Pembayaran', 'transfer', route('houses.settlements.index', $currentHouse), request()->routeIs('houses.settlements.*')],
+        ['Laporan', 'document', route('houses.reports', $currentHouse), request()->routeIs('houses.reports')],
+        ['Pengaturan kos', 'settings', route('houses.edit', $currentHouse), request()->routeIs('houses.edit')],
+    ] : [];
+    $adminNav = $user->isAdmin() ? [
+        ['Ringkasan', 'chart', route('admin.dashboard'), request()->routeIs('admin.dashboard')],
+        ['Kategori', 'tag', route('admin.categories.index'), request()->routeIs('admin.categories.*')],
+        ['Pengguna', 'users', route('admin.users.index'), request()->routeIs('admin.users.*')],
+        ['Semua kos', 'building', route('admin.houses.index'), request()->routeIs('admin.houses.*')],
+    ] : [];
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<html lang="id">
+<head>
+    @include('layouts.partials.head')
+</head>
+<body>
+    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2">Lewati ke konten</a>
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
-
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
-
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+    {{-- Sidebar desktop --}}
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
+        <div class="px-5 pt-6 pb-4">
+            <a href="{{ route('dashboard') }}" class="text-title font-bold tracking-tight focus-ring rounded-sm">PatungApp</a>
         </div>
-    </body>
+
+        @if ($navHouses->isNotEmpty())
+            <div class="px-3 pb-3" x-data="{ open: false }" @click.outside="open = false">
+                @if ($navHouses->count() > 1)
+                    <button type="button" @click="open = !open" :aria-expanded="open"
+                        class="flex w-full items-center justify-between gap-2 rounded-control border border-line px-3 py-2 text-left hover:bg-bg focus-ring">
+                        <span class="truncate font-semibold">{{ $currentHouse->name }}</span>
+                        <x-icon name="chevron-down" class="h-4 w-4 text-ink-muted" />
+                    </button>
+                    <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="card absolute left-3 right-3 z-40 mt-1 py-1">
+                        @foreach ($navHouses as $navHouse)
+                            <a href="{{ route('houses.show', $navHouse) }}" class="block truncate px-3 py-2 hover:bg-bg {{ $navHouse->is($currentHouse) ? 'font-semibold' : '' }}">{{ $navHouse->name }}</a>
+                        @endforeach
+                        <a href="{{ route('houses.index') }}" class="block border-t border-line px-3 py-2 text-meta text-ink-muted hover:bg-bg">Buat atau gabung kos lain</a>
+                    </div>
+                @else
+                    <a href="{{ route('houses.index') }}" class="block truncate rounded-control border border-line px-3 py-2 font-semibold hover:bg-bg focus-ring" title="Lihat semua kos">{{ $currentHouse->name }}</a>
+                @endif
+            </div>
+        @endif
+
+        <nav class="flex-1 overflow-y-auto px-3" aria-label="Navigasi utama">
+            <ul class="space-y-0.5">
+                @forelse ($houseNav as [$label, $icon, $url, $active])
+                    <li>
+                        <a href="{{ $url }}" @class(['flex items-center gap-3 rounded-control px-3 py-2 transition-colors duration-150 ease-out focus-ring', 'bg-primary-soft font-semibold text-primary' => $active, 'text-ink-muted hover:bg-bg hover:text-ink' => ! $active]) @if ($active) aria-current="page" @endif>
+                            <x-icon :name="$icon" />{{ $label }}
+                        </a>
+                    </li>
+                @empty
+                    @unless ($user->isAdmin())
+                        <li>
+                            <a href="{{ route('houses.index') }}" class="flex items-center gap-3 rounded-control bg-primary-soft px-3 py-2 font-semibold text-primary focus-ring">
+                                <x-icon name="home" />Kos saya
+                            </a>
+                        </li>
+                    @endunless
+                @endforelse
+            </ul>
+
+            @if ($adminNav)
+                <p class="mt-6 px-3 pb-1 text-meta font-semibold text-ink-muted">Admin</p>
+                <ul class="space-y-0.5">
+                    @foreach ($adminNav as [$label, $icon, $url, $active])
+                        <li>
+                            <a href="{{ $url }}" @class(['flex items-center gap-3 rounded-control px-3 py-2 transition-colors duration-150 ease-out focus-ring', 'bg-primary-soft font-semibold text-primary' => $active, 'text-ink-muted hover:bg-bg hover:text-ink' => ! $active]) @if ($active) aria-current="page" @endif>
+                                <x-icon :name="$icon" />{{ $label }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </nav>
+
+        <div class="border-t border-line p-3">
+            <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-control px-2 py-2 hover:bg-bg focus-ring">
+                <x-avatar :user="$user" />
+                <span class="min-w-0">
+                    <span class="block truncate font-semibold">{{ $user->name }}</span>
+                    <span class="block truncate text-meta text-ink-muted">{{ $user->email }}</span>
+                </span>
+            </a>
+            <form method="POST" action="{{ route('logout') }}" class="mt-1">
+                @csrf
+                <button type="submit" data-loading="Keluar..." class="flex w-full items-center gap-3 rounded-control px-3 py-2 text-ink-muted hover:bg-bg hover:text-ink focus-ring">
+                    <x-icon name="logout" />Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    {{-- Bar atas HP --}}
+    <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 lg:hidden">
+        <a href="{{ $currentHouse ? route('houses.index') : route('dashboard') }}" class="min-w-0 truncate font-bold focus-ring rounded-sm">
+            {{ $currentHouse?->name ?? 'PatungApp' }}
+        </a>
+        <a href="{{ route('profile.edit') }}" class="focus-ring rounded-full" aria-label="Profil">
+            <x-avatar :user="$user" size="sm" />
+        </a>
+    </header>
+
+    <main id="konten" class="pb-28 lg:pb-12 lg:pl-60">
+        <div class="mx-auto max-w-content px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+            {{ $slot }}
+        </div>
+    </main>
+
+    {{-- Navigasi bawah HP --}}
+    <div x-data="{ more: false }">
+        <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Navigasi utama">
+            <ul class="grid h-16 grid-cols-5">
+                @if ($currentHouse)
+                    @foreach ([$houseNav[0], $houseNav[1]] as [$label, $icon, $url, $active])
+                        <li><a href="{{ $url }}" @class(['flex h-full flex-col items-center justify-center gap-0.5 text-[11px] focus-ring', 'font-semibold text-primary' => $active, 'text-ink-muted' => ! $active])><x-icon :name="$icon" />{{ $label }}</a></li>
+                    @endforeach
+                    <li class="flex items-center justify-center">
+                        <a href="{{ route('houses.expenses.create', $currentHouse) }}" class="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white hover:bg-primary-hover focus-ring" aria-label="Tambah pengeluaran">
+                            <x-icon name="plus" class="h-6 w-6" />
+                        </a>
+                    </li>
+                    @php [$label, $icon, $url, $active] = $houseNav[2]; @endphp
+                    <li><a href="{{ $url }}" @class(['flex h-full flex-col items-center justify-center gap-0.5 text-[11px] focus-ring', 'font-semibold text-primary' => $active, 'text-ink-muted' => ! $active])><x-icon :name="$icon" />{{ $label }}</a></li>
+                @elseif ($adminNav)
+                    @foreach ($adminNav as [$label, $icon, $url, $active])
+                        <li><a href="{{ $url }}" @class(['flex h-full flex-col items-center justify-center gap-0.5 text-[11px] focus-ring', 'font-semibold text-primary' => $active, 'text-ink-muted' => ! $active])><x-icon :name="$icon" />{{ $label }}</a></li>
+                    @endforeach
+                @else
+                    <li class="col-span-4"><a href="{{ route('houses.index') }}" class="flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary focus-ring"><x-icon name="home" />Kos saya</a></li>
+                @endif
+                <li>
+                    <button type="button" @click="more = true" class="flex h-full w-full flex-col items-center justify-center gap-0.5 text-[11px] text-ink-muted focus-ring" :aria-expanded="more">
+                        <x-icon name="more" />Lainnya
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <div x-show="more" x-cloak class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu lainnya" @keydown.escape.window="more = false">
+            <div class="absolute inset-0 bg-ink/40" @click="more = false" x-show="more" x-transition.opacity.duration.150ms></div>
+            <div class="absolute inset-x-0 bottom-0 rounded-t-card border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2"
+                x-show="more" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="translate-y-full" x-transition:leave="transition ease-in duration-150" x-transition:leave-end="translate-y-full" x-trap.noscroll="more">
+                <div class="mx-auto mb-2 h-1 w-10 rounded-full bg-line"></div>
+                <ul class="px-2">
+                    @foreach (array_slice($houseNav, 3) as [$label, $icon, $url, $active])
+                        <li><a href="{{ $url }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg {{ $active ? 'font-semibold text-primary' : '' }}"><x-icon :name="$icon" />{{ $label }}</a></li>
+                    @endforeach
+                    @if ($currentHouse)
+                        <li><a href="{{ route('houses.index') }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon name="building" />Ganti atau gabung kos</a></li>
+                        @foreach ($adminNav as [$label, $icon, $url, $active])
+                            <li><a href="{{ $url }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon :name="$icon" />Admin: {{ $label }}</a></li>
+                        @endforeach
+                    @endif
+                    <li><a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon name="user" />Profil</a></li>
+                    <li>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" data-loading="Keluar..." class="flex w-full items-center gap-3 rounded-control px-3 py-3 text-left hover:bg-bg"><x-icon name="logout" />Keluar</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <x-toast />
+    @stack('scripts')
+</body>
 </html>
