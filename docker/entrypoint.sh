@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PORT="${PORT:-7860}"
+
+if [ -w /etc/apache2/ports.conf ] && ! grep -q "^Listen ${PORT}$" /etc/apache2/ports.conf; then
+    echo "Listen ${PORT}" > /etc/apache2/ports.conf
+fi
+
+if [ -w /etc/apache2/sites-available/000-default.conf ] && ! grep -q "<VirtualHost \*:${PORT}>" /etc/apache2/sites-available/000-default.conf; then
+    sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+fi
+
+mkdir -p \
+    storage/app/public \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache
+
+if [ "$(id -u)" = "0" ]; then
+    chown -R www-data:www-data storage bootstrap/cache
+fi
+
+php artisan storage:link --force || true
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+    php artisan migrate --force
+fi
+
+if [ "${RUN_DEMO_SEED:-false}" = "true" ]; then
+    USER_COUNT=$(php -r "require 'vendor/autoload.php'; \$app = require 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\User::count();")
+    if [ "${USER_COUNT}" = "0" ]; then
+        php artisan db:seed --force
+    fi
+fi
+
+exec apache2-foreground
