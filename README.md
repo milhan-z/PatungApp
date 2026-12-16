@@ -16,14 +16,14 @@ Laravel 13, PHP 8.3, MySQL/MariaDB, Breeze (Blade + Alpine.js + Tailwind CSS 3),
 
 ```bash
 composer install
-npm install
 cp .env.example .env        # isi DB_DATABASE, DB_USERNAME, DB_PASSWORD
 php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
-npm run build               # atau npm run dev saat mengembangkan
 php artisan serve
 ```
+
+Aset CSS/JS sudah di-commit di `public/build`. `npm install` dan `npm run build` hanya perlu kalau mengubah tampilan.
 
 Buka http://localhost:8000. Akun demo ada di `DEMO.md`.
 
