@@ -1,11 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "milhan-z/patungapp",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "PatungApp: aplikasi pencatat dan pembagi biaya bersama anak kos (Final Project PBKK C ITS).",
     "keywords": [
         "laravel",
-        "framework"
+        "split-bill",
+        "kos"
     ],
     "license": "MIT",
     "require": {
