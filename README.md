@@ -264,32 +264,33 @@ Tampilan HP:
 
 ## Deployment
 
-Proyek ini sudah disiapkan untuk deployment gratis menggunakan **Render (Docker)** dan **TiDB Cloud Starter (MySQL)**.
+Proyek ini sudah disiapkan untuk deployment gratis **tanpa kartu kredit** menggunakan **Hugging Face Spaces (Docker)** dan **TiDB Cloud Starter (MySQL)** (serta mendukung **Render** via `render.yaml`).
 
 ### 1. Siapkan database di TiDB Cloud Starter
 
 1. Buat akun di [TiDB Cloud](https://tidbcloud.com/) dan buat cluster **Starter (Free Tier)**.
 2. Buat database (misalnya `patungapp`) dan catat kredensial koneksi MySQL dari menu **Connect**: `DB_HOST`, `DB_PORT` (`4000`), `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
 
-### 2. Deploy aplikasi ke Render
+### 2. Deploy aplikasi ke Hugging Face Spaces (Docker, Tanpa Kartu Kredit)
 
-1. Push repo ke GitHub.
-2. Di dashboard [Render](https://render.com/), pilih **New +** → **Blueprint** (untuk membaca `render.yaml`) atau **Web Service** dengan runtime **Docker**.
-3. Isi environment variable yang belum disetel (`sync: false` di `render.yaml`):
-   - `APP_KEY`: buat dengan `php artisan key:generate --show` (atau generator base64 32-byte diawali `base64:`).
-   - `APP_URL`: URL aplikasi dari Render (misalnya `https://patungapp.onrender.com`).
-   - `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` dari TiDB Cloud (`DB_PORT=4000` dan `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` sudah disetel di `render.yaml`).
-4. Saat container mulai berjalan, [`docker/entrypoint.sh`](docker/entrypoint.sh) otomatis menjalankan `migrate --force` dan `db:seed --force` (hanya jika tabel `users` masih kosong) sebelum menyalakan Apache.
+1. Buat Space baru di [Hugging Face Spaces](https://huggingface.co/new-space) dengan SDK **Docker** (template **Blank**), hardware **CPU basic (Free)**, dan visibility **Public**.
+2. Di **Settings → Variables and secrets**, tambahkan:
+   - **Secrets:** `APP_KEY` (buat dengan `php artisan key:generate --show`), `DB_USERNAME`, `DB_PASSWORD`.
+   - **Variables:** `APP_NAME=PatungApp`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`, `APP_FAKER_LOCALE=id_ID`, `APP_URL=https://<username>-<space>.hf.space`, `LOG_CHANNEL=stderr`, `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=4000`, `DB_DATABASE=patungapp`, `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`, `FILESYSTEM_DISK=public`, `RUN_MIGRATIONS=true`, `RUN_DEMO_SEED=true`.
+3. Push kode ke repo Space (tambahkan YAML frontmatter `sdk: docker` dan `app_port: 7860` di bagian atas `README.md` pada branch yang di-push ke Hugging Face Spaces).
+4. Saat container mulai berjalan, [`docker/entrypoint.sh`](docker/entrypoint.sh) otomatis menjalankan `migrate --force` dan `db:seed --force` (hanya jika tabel `users` masih kosong) sebelum menyalakan Apache di port `7860`.
+
+*(Alternatif: file [`render.yaml`](render.yaml) juga tetap tersedia jika ingin deploy ke Render Web Service Docker.)*
 
 ### 3. Aktifkan Cron Job Keep-Alive
 
-Agar instance gratis Render tidak tertidur setelah 15 menit tanpa trafik, sudah tersedia workflow [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) yang memanggil endpoint `/up` setiap 10 menit:
+Agar Space gratis tidak tertidur saat tidak ada trafik, sudah tersedia workflow [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) yang memanggil endpoint `/up` setiap 10 menit:
 
 1. Buka repo GitHub → **Settings** → **Secrets and variables** → **Actions** → tab **Variables**.
-2. Tambahkan repository variable baru bernama `APP_URL` dengan nilai URL Render kamu (contoh: `https://patungapp.onrender.com`).
+2. Tambahkan repository variable baru bernama `APP_URL` dengan nilai URL aplikasi kamu (contoh: `https://<username>-patungapp.hf.space`).
 
 > **Catatan jadwal:** Jadwal cron di GitHub Actions bisa mengalami delay saat trafik antrean GitHub sedang ramai. Jika butuh interval yang lebih presisi tanpa delay, kamu bisa memakai layanan gratis seperti [cron-job.org](https://cron-job.org/) untuk melakukan HTTP `GET` ke `https://<domain-anda>/up` setiap 10 menit.
 
-### Catatan penyimpanan file (Render Free Tier)
+### Catatan penyimpanan file (Container Ephemeral Disk)
 
-Disk pada paket gratis Render bersifat *ephemeral*: file upload di `storage/app/public` (lampiran nota pengeluaran dan bukti transfer) akan terhapus ketika container restart atau redeploy. Data di database TiDB tetap tersimpan permanen.
+Disk container pada paket gratis bersifat *ephemeral*: file upload di `storage/app/public` (lampiran nota pengeluaran dan bukti transfer) akan terhapus ketika container restart atau rebuild. Data di database TiDB tetap tersimpan permanen.

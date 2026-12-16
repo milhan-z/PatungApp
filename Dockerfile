@@ -14,13 +14,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" gd pdo_mysql mbstring intl zip opcache \
     && a2enmod rewrite \
+    && useradd -m -u 1000 user \
     && rm -rf /var/lib/apt/lists/*
 
+ENV PORT=7860
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && printf '<Directory /var/www/html/public>\n\tAllowOverride All\n\tRequire all granted\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
-    && a2enconf laravel
+    && printf 'ServerName localhost\n<Directory /var/www/html/public>\n\tAllowOverride All\n\tRequire all granted\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
+    && a2enconf laravel \
+    && echo "Listen 7860" > /etc/apache2/ports.conf \
+    && sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:7860>/" /etc/apache2/sites-available/000-default.conf
 
 RUN { \
     echo 'upload_max_filesize=10M'; \
@@ -40,12 +45,33 @@ WORKDIR /var/www/html
 COPY composer.json composer.lock ./
 COPY . .
 
-RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
+    && mkdir -p \
+        storage/app/public \
+        storage/framework/cache/data \
+        storage/framework/sessions \
+        storage/framework/views \
+        storage/logs \
+        bootstrap/cache \
+        /var/run/apache2 \
+        /var/lock/apache2 \
+        /var/log/apache2 \
+    && php artisan storage:link || true \
+    && chown -R 1000:1000 \
+        /var/www/html/storage \
+        /var/www/html/bootstrap/cache \
+        /var/www/html/public \
+        /var/run/apache2 \
+        /var/lock/apache2 \
+        /var/log/apache2 \
+        /etc/apache2/ports.conf \
+        /etc/apache2/sites-available/000-default.conf
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh
 
-EXPOSE 10000
+USER 1000
+EXPOSE 7860
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

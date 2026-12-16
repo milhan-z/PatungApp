@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PORT="${PORT:-10000}"
+PORT="${PORT:-7860}"
 
-echo "Listen ${PORT}" > /etc/apache2/ports.conf
-sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+if [ -w /etc/apache2/ports.conf ] && ! grep -q "^Listen ${PORT}$" /etc/apache2/ports.conf; then
+    echo "Listen ${PORT}" > /etc/apache2/ports.conf
+fi
+
+if [ -w /etc/apache2/sites-available/000-default.conf ] && ! grep -q "<VirtualHost \*:${PORT}>" /etc/apache2/sites-available/000-default.conf; then
+    sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+fi
 
 mkdir -p \
     storage/app/public \
@@ -14,7 +19,9 @@ mkdir -p \
     storage/logs \
     bootstrap/cache
 
-chown -R www-data:www-data storage bootstrap/cache
+if [ "$(id -u)" = "0" ]; then
+    chown -R www-data:www-data storage bootstrap/cache
+fi
 
 php artisan storage:link --force || true
 php artisan config:cache
