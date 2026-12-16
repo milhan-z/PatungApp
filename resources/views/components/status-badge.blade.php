@@ -8,4 +8,4 @@
     };
 @endphp
 
-<span {{ $attributes->merge(['class' => "inline-flex items-center rounded-full px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap $classes"]) }}>{{ $label }}</span>
+<span {{ $attributes->merge(['class' => "inline-flex items-center rounded-full px-2.5 py-0.5 text-meta font-semibold whitespace-nowrap $classes"]) }}>{{ $slot->isEmpty() ? $label : $slot }}</span>
