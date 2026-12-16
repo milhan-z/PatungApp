@@ -11,7 +11,7 @@
         <p class="mt-1 text-figure font-bold money">{{ rupiah($total) }}</p>
         <p class="mt-1 text-meta text-ink-muted">{{ $count }} transaksi · {{ $memberCount }} anggota · rata-rata {{ rupiah($average) }} per orang</p>
         <x-button :href="route('houses.reports.pdf', [$house, 'month' => $month->format('Y-m')])" class="mt-5">
-            Unduh PDF {{ $month->translatedFormat('F Y') }}
+            <x-icon name="download" class="h-4 w-4" />Unduh PDF {{ $month->translatedFormat('F Y') }}
         </x-button>
     </section>
 

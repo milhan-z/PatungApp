@@ -8,10 +8,11 @@
 
 <x-app-layout :title="$expense->title">
     <div class="mx-auto max-w-form">
-        <a href="{{ route('houses.expenses.index', [$house, 'month' => $expense->expense_date->format('Y-m')]) }}" class="link text-meta">Kembali ke pengeluaran</a>
+        <a href="{{ route('houses.expenses.index', [$house, 'month' => $expense->expense_date->format('Y-m')]) }}" class="link inline-block py-1 text-meta">Kembali ke pengeluaran</a>
 
         <section class="card mt-4 p-6">
-            <p class="text-figure font-bold money">{{ rupiah($expense->amount) }}</p>
+            <x-category-icon :category="$expense->category" class="mb-4 !h-14 !w-14 !text-3xl" />
+            <p class="text-figure font-extrabold money">{{ rupiah($expense->amount) }}</p>
             <h1 class="mt-1 text-title font-bold break-words">{{ $expense->title }}</h1>
             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted">
                 <x-category-chip :category="$expense->category" />

@@ -1,5 +1,5 @@
 <x-guest-layout title="Daftar">
-    <h1 class="text-title font-bold">Buat akun</h1>
+    <h1 class="text-page font-extrabold">Buat akun</h1>
     <p class="mt-1 text-ink-muted">Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a></p>
 
     <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-4">

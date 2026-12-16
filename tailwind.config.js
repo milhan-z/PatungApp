@@ -16,7 +16,7 @@ export default {
                 sans: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                bg: '#F7F7F5',
+                bg: '#F6F5F0',
                 surface: '#FFFFFF',
                 line: '#E4E2DD',
                 ink: {
@@ -28,13 +28,26 @@ export default {
                     hover: '#2A4D43',
                     soft: '#E8EEEB',
                 },
+                // Pasangan saldo dipilih supaya tetap beda bagi buta warna merah-hijau
+                // (protanopia/deuteranopia), bukan hanya bagi mata normal.
                 positive: {
-                    DEFAULT: '#3D7A4E',
-                    soft: '#E7F1EA',
+                    DEFAULT: '#0F7A6C',
+                    hover: '#0B6559',
+                    soft: '#E2F1EE',
+                    ink: '#0B5C52',
                 },
                 negative: {
-                    DEFAULT: '#B4532A',
-                    soft: '#F8EAE3',
+                    DEFAULT: '#C2410C',
+                    hover: '#A3360A',
+                    soft: '#FCEBE3',
+                    ink: '#9A3412',
+                },
+                // Emas dari logo, dipakai hemat untuk sorotan (tombol tambah, aksi utama di kartu gelap).
+                accent: {
+                    DEFAULT: '#D19A35',
+                    hover: '#C18A28',
+                    soft: '#FBF0DA',
+                    ink: '#7A5512',
                 },
                 pending: {
                     bg: '#FBF1D6',
@@ -46,10 +59,16 @@ export default {
                 body: ['16px', { lineHeight: '24px' }],
                 title: ['20px', { lineHeight: '28px' }],
                 figure: ['32px', { lineHeight: '40px' }],
+                page: ['26px', { lineHeight: '32px', letterSpacing: '-0.01em' }],
+                hero: ['40px', { lineHeight: '48px', letterSpacing: '-0.02em' }],
             },
             borderRadius: {
-                control: '6px',
-                card: '10px',
+                control: '12px',
+                tile: '14px',
+                card: '16px',
+            },
+            boxShadow: {
+                lift: '0 2px 4px rgba(28, 27, 25, 0.05), 0 14px 32px -10px rgba(28, 27, 25, 0.18)',
             },
             maxWidth: {
                 content: '1120px',

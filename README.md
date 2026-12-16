@@ -2,7 +2,7 @@
 
 Catat talangan, bagi adil, tagih tanpa sungkan.
 
-PatungApp adalah aplikasi web untuk mencatat biaya bersama anak kos (listrik, wifi, galon, gas, kebersihan, belanja dapur). Setiap pengeluaran dibagi ke anggota kos, saldo tiap orang dihitung otomatis, lalu aplikasi menyarankan siapa transfer ke siapa dengan jumlah transfer paling sedikit.
+PatungApp adalah aplikasi web untuk mencatat biaya bersama anak kos (listrik, wifi, galon, gas, kebersihan, belanja dapur). Setiap pengeluaran dibagi ke anggota kos, saldo tiap orang dihitung otomatis, lalu aplikasi menyarankan siapa transfer ke siapa supaya semua saldo kembali nol.
 
 Final Project mata kuliah Pemrograman Berbasis Kerangka Kerja (PBKK) kelas C, Teknik Informatika ITS, 2026. Tema poster: **SPLITBILL**.
 
@@ -67,6 +67,17 @@ Final Project mata kuliah Pemrograman Berbasis Kerangka Kerja (PBKK) kelas C, Te
 | Ubah info kos, kelola anggota, hapus kos | - | ya | - |
 
 Akses di luar hak ditolak dengan halaman 403 yang menjelaskan alasannya.
+
+## Desain antarmuka
+
+Pengguna sasaran: penghuni kos dan kontrakan (18 sampai 25 tahun) yang membuka aplikasi dari HP, kebanyakan masuk karena diundang bendahara. Tampilannya akrab dan tidak kaku, tetapi tetap tenang karena isinya soal uang.
+
+- **Beranda** dibuka dengan sapaan "Hai, {nama}" dan kartu saldo hijau tua beserta tombol bayar atau ingatkan lewat WhatsApp. Ringkasan bulan tampil dalam satu kartu tiga kolom.
+- **Bentuk lembut tanpa hiasan**: kartu bersudut 16 px dengan garis tepi tipis, tombol berbentuk pil. Tidak ada gradasi, efek kaca buram, atau animasi hiasan.
+- **Avatar dan emoji**: tiap anggota punya avatar inisial berwarna tetap, tiap kategori punya emoji (`Category::emoji()`). Emoji tidak dipakai di tempat lain.
+- **Warna** diambil dari logo: hijau tua `#1F3A32` dan aksen emas `#D19A35`. Saldo memakai `#0F7A6C` (positif) dan `#C2410C` (negatif), lolos kontras WCAG 4,5:1 dan tetap bisa dibedakan oleh penderita buta warna merah-hijau (`docs/desain/cek_warna.py`, `docs/desain/palet-warna.png`).
+- **Tidak hanya warna**: saldo punya tanda +/− dan label ("akan menerima", "perlu bayar", "lunas"), badge status punya ikon jam, centang, atau silang.
+- **Teks** memakai "kamu", kalimat pendek, dan tombol berupa kata kerja ("Catat pengeluaran", "Kirim untuk dikonfirmasi").
 
 ## Teknologi
 

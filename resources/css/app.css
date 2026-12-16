@@ -21,6 +21,8 @@
         @apply bg-surface border border-line rounded-card;
     }
 
+
+
     .focus-ring {
         @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
     }

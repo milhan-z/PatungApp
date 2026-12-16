@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\House;
+use App\Models\Settlement;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
@@ -29,9 +30,15 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $houses = $user->houses()->orderBy('name')->get();
 
+            $currentHouse = $this->currentHouse($houses);
+
             $view->with([
                 'navHouses' => $houses,
-                'currentHouse' => $this->currentHouse($houses),
+                'currentHouse' => $currentHouse,
+                // Jumlah pembayaran yang menunggu jawaban pengguna, untuk badge di navigasi.
+                'pendingForMe' => $currentHouse
+                    ? Settlement::where('house_id', $currentHouse->id)->where('to_user_id', $user->id)->where('status', 'pending')->count()
+                    : 0,
             ]);
         });
     }

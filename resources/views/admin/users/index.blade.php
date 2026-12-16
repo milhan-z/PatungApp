@@ -41,7 +41,7 @@
                                     <span class="rounded-full bg-primary-soft px-2 py-0.5 text-meta font-semibold text-primary">Admin</span>
                                 @endif
                                 @unless ($user->is_active)
-                                    <span class="rounded-full bg-negative-soft px-2 py-0.5 text-meta font-semibold text-negative">Nonaktif</span>
+                                    <span class="rounded-full bg-negative-soft px-2 py-0.5 text-meta font-semibold text-negative-ink">Nonaktif</span>
                                 @endunless
                             </p>
                             <p class="truncate text-meta text-ink-muted">{{ $user->email }} · {{ $user->houses_count }} kos</p>

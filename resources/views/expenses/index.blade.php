@@ -29,13 +29,13 @@
         <fieldset class="flex flex-wrap items-center gap-2">
             <legend class="sr-only">Kategori</legend>
             @php $activeCategory = $filters['category'] ?? ''; @endphp
-            <label @class(['cursor-pointer rounded-full border px-3 py-1 text-meta transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary', 'border-primary bg-primary text-white' => $activeCategory === '', 'border-line bg-surface hover:bg-bg' => $activeCategory !== ''])>
+            <label @class(['cursor-pointer rounded-full border px-3.5 py-1.5 text-meta font-semibold transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary', 'border-primary bg-primary text-white' => $activeCategory === '', 'border-line/70 bg-surface hover:bg-bg' => $activeCategory !== ''])>
                 <input type="radio" name="category" value="" class="sr-only" @checked($activeCategory === '')>Semua
             </label>
             @foreach ($categories as $category)
-                <label @class(['inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-meta transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary', 'border-primary bg-primary text-white' => $activeCategory == $category->id, 'border-line bg-surface hover:bg-bg' => $activeCategory != $category->id])>
+                <label @class(['inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-meta font-semibold transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary', 'border-primary bg-primary text-white' => $activeCategory == $category->id, 'border-line bg-surface hover:bg-bg' => $activeCategory != $category->id])>
                     <input type="radio" name="category" value="{{ $category->id }}" class="sr-only" @checked($activeCategory == $category->id)>
-                    <span class="h-2 w-2 rounded-full" style="background-color: {{ $category->color }}"></span>{{ $category->name }}
+                    <span aria-hidden="true">{{ $category->emoji() }}</span>{{ $category->name }}
                 </label>
             @endforeach
             @if ($hasFilters)
@@ -47,10 +47,10 @@
 
     @if ($expenses->isEmpty())
         @if ($hasFilters)
-            <x-empty-state title="Tidak ada pengeluaran yang cocok." text="Coba kata kunci lain atau hapus filter kategori dan pembayar."
+            <x-empty-state icon="search" title="Tidak ada pengeluaran yang cocok." text="Coba kata kunci lain atau hapus filter kategori dan pembayar."
                 :action-url="route('houses.expenses.index', [$house, 'month' => $month->format('Y-m')])" action-label="Hapus filter" />
         @else
-            <x-empty-state :title="'Belum ada pengeluaran di '.$month->translatedFormat('F Y').'.'" text="Catat talangan pertama, misalnya wifi atau galon."
+            <x-empty-state icon="receipt" :title="'Belum ada pengeluaran di '.$month->translatedFormat('F Y').'.'" text="Catat talangan pertama, misalnya wifi atau galon."
                 :action-url="route('houses.expenses.create', $house)" action-label="Catat pengeluaran" />
         @endif
     @else
@@ -71,10 +71,15 @@
                         <tr class="group relative transition-colors duration-150 ease-out hover:bg-bg">
                             <td class="whitespace-nowrap px-5 py-3 text-ink-muted">{{ $expense->expense_date->translatedFormat('j M Y') }}</td>
                             <td class="px-5 py-3">
-                                <a href="{{ route('houses.expenses.show', [$house, $expense]) }}" class="font-semibold break-words after:absolute after:inset-0 focus-ring rounded-sm">{{ $expense->title }}</a>
-                                <x-category-chip :category="$expense->category" class="ml-2" />
+                                <span class="flex items-center gap-3">
+                                    <x-category-icon :category="$expense->category" size="sm" />
+                                    <span class="min-w-0">
+                                        <a href="{{ route('houses.expenses.show', [$house, $expense]) }}" class="block font-semibold break-words after:absolute after:inset-0 focus-ring rounded-sm">{{ $expense->title }}</a>
+                                        <span class="text-meta text-ink-muted">{{ $expense->category->name }}</span>
+                                    </span>
+                                </span>
                             </td>
-                            <td class="px-5 py-3">{{ $expense->payer->name }}</td>
+                            <td class="px-5 py-3"><span class="inline-flex items-center gap-2"><x-avatar :user="$expense->payer" size="xs" />{{ $expense->payer->name }}</span></td>
                             <td class="px-5 py-3 text-right"><x-money :amount="$expense->amount" /></td>
                             <td class="px-5 py-3 text-right">
                                 @if ($expense->my_share)
@@ -93,15 +98,16 @@
         <div class="space-y-5 lg:hidden">
             @foreach ($expenses->getCollection()->groupBy(fn ($e) => $e->expense_date->toDateString()) as $date => $group)
                 <section>
-                    <h2 class="mb-2 text-meta font-semibold text-ink-muted">{{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('l, j M Y') }}</h2>
+                    <h2 class="mb-2 px-1 text-meta font-bold text-ink-muted">{{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('l, j M Y') }}</h2>
                     <ul class="card divide-y divide-line">
                         @foreach ($group as $expense)
                             <li>
-                                <a href="{{ route('houses.expenses.show', [$house, $expense]) }}" class="flex items-start justify-between gap-3 px-4 py-3 focus-ring rounded-card">
-                                    <span class="min-w-0">
+                                <a href="{{ route('houses.expenses.show', [$house, $expense]) }}" class="flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-bg focus-ring rounded-card">
+                                    <x-category-icon :category="$expense->category" />
+                                    <span class="min-w-0 flex-1">
                                         <span class="block font-semibold break-words">{{ $expense->title }}</span>
                                         <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-meta text-ink-muted">
-                                            <x-category-chip :category="$expense->category" />· {{ $expense->payer->firstName() }}
+                                            {{ $expense->category->name }} · dibayar {{ $expense->payer->firstName() }}
                                         </span>
                                     </span>
                                     <span class="shrink-0 text-right">

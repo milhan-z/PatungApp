@@ -63,9 +63,10 @@
 
                 <x-input label="Catatan (opsional)" name="note" maxlength="255" placeholder="Misalnya: lewat GoPay" />
 
+                <p id="send_hint" x-show="!to || parseThousands(amountText) < 500" x-text="!to ? 'Pilih penerima transfer.' : 'Isi nominal, minimal Rp500.'" aria-live="polite" class="-mb-4 text-center text-meta text-ink-muted sm:text-right"></p>
                 <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
                     <a href="{{ route('houses.balances', $house) }}" class="link text-center">Batal</a>
-                    <x-button size="lg" x-bind:disabled="!to || parseThousands(amountText) < 500" data-loading="Mengirim..." class="w-full sm:w-auto">Kirim untuk dikonfirmasi</x-button>
+                    <x-button size="lg" x-bind:disabled="!to || parseThousands(amountText) < 500" aria-describedby="send_hint" data-loading="Mengirim..." class="w-full sm:w-auto">Kirim untuk dikonfirmasi</x-button>
                 </div>
             </form>
         @endif

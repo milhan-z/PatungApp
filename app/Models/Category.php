@@ -12,6 +12,27 @@ class Category extends Model
 
     protected $fillable = ['name', 'color'];
 
+    /**
+     * Emoji penanda kategori, ditebak dari nama supaya kategori buatan admin tetap dapat ikon.
+     */
+    public function emoji(): string
+    {
+        $name = mb_strtolower($this->name);
+
+        foreach ([
+            'listrik' => '⚡', 'wifi' => '📶', 'internet' => '📶', 'galon' => '💧', 'air' => '💧',
+            'gas' => '🔥', 'bersih' => '🧹', 'sampah' => '🧹', 'dapur' => '🛒', 'belanja' => '🛒',
+            'makan' => '🍜', 'aman' => '🛡️', 'laundry' => '🧺', 'cuci' => '🧺', 'sewa' => '🏠',
+            'kos' => '🏠', 'parkir' => '🛵', 'lainnya' => '📦',
+        ] as $keyword => $emoji) {
+            if (str_contains($name, $keyword)) {
+                return $emoji;
+            }
+        }
+
+        return '🧾';
+    }
+
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);

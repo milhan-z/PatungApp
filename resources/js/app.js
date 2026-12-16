@@ -125,10 +125,18 @@ Alpine.data('expenseForm', (config) => ({
     get remaining() {
         return this.amount - this.exactTotal;
     },
+    // Alasan tombol simpan belum aktif; kosong berarti form siap disimpan.
+    get missing() {
+        if (this.amount < 500) return 'Isi total pengeluaran, minimal Rp500.';
+        if (!this.title.trim()) return 'Isi untuk apa pengeluaran ini.';
+        if (!this.categoryId) return 'Pilih kategori.';
+        if (this.split === 'equal') return this.participants.length ? '' : 'Pilih minimal satu orang yang ikut patungan.';
+        if (this.remaining > 0) return 'Masih ada ' + this.format(this.remaining) + ' yang belum dibagi.';
+        if (this.remaining < 0) return 'Bagian tiap orang melebihi total ' + this.format(-this.remaining) + '.';
+        return '';
+    },
     get valid() {
-        if (this.amount < 500 || !this.title.trim() || !this.categoryId) return false;
-        if (this.split === 'equal') return this.participants.length > 0;
-        return this.exactTotal > 0 && this.remaining === 0;
+        return this.missing === '';
     },
     format(value) {
         return window.rupiah(value);

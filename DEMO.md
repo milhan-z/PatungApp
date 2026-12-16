@@ -50,10 +50,10 @@ Nomor dalam kurung merujuk ke ketentuan dosen.
    - Buka detail, edit, lalu hapus (ada dialog konfirmasi).
    - "Salin dari bulan lalu" untuk pengeluaran rutin (wifi, listrik).
 4. **Pencarian dan filter (9).** Di Pengeluaran: cari judul ("galon"), filter siapa yang membayar, chip kategori, pindah bulan. Di Pembayaran: tab Masuk/Keluar/Semua. Di admin: cari pengguna dan kos.
-5. **Saldo dan saran pelunasan.** Menu Saldo: positif berarti teman kos berutang ke dia. Saran pelunasan memakai algoritma greedy (yang paling berutang membayar ke yang paling banyak menalangi), jadi jumlah transfernya paling sedikit.
+5. **Saldo dan saran pelunasan.** Menu Saldo: tanda + berarti dia akan menerima, tanda − berarti dia masih perlu bayar (ada labelnya juga, tidak hanya warna). Saldo dihitung dari semua bulan. Saran pelunasan memakai algoritma greedy (yang paling berutang membayar ke yang paling banyak menalangi), jadi untuk n anggota yang saldonya belum nol, transfernya paling banyak n - 1.
 6. **CRUD Pembayaran dan konfirmasi (2).**
    - Di jendela incognito login sebagai Wildan, Catat pembayaran ke Hilman Rp204.000 (bisa lampirkan bukti transfer).
-   - Kembali ke Hilman: Beranda menampilkan "Menunggu konfirmasimu". Klik Terima. Saldo baru berubah setelah diterima. Tunjukkan juga Tolak pada pembayaran Dimas, lalu lihat statusnya di tab Semua.
+   - Kembali ke Hilman: menu Pembayaran punya badge jumlah yang menunggu, dan Beranda menampilkan "Menunggu konfirmasimu". Klik Terima. Saldo baru berubah setelah diterima. Tunjukkan juga Tolak pada pembayaran Dimas, lalu lihat statusnya di tab Semua.
    - Pengirim bisa membatalkan pembayaran selama masih menunggu.
 7. **Laporan PDF (6).** Menu Laporan: unduh laporan bulanan (A4, header kos, ringkasan, saldo, saran, daftar pengeluaran dan pembayaran). Dari pembayaran yang sudah diterima, unduh kuitansi (A5, nomor `PA-YYYYMM-0001`).
 8. **Role dan hak akses (4).**

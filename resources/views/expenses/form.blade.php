@@ -43,10 +43,10 @@
                     <legend class="mb-1.5 text-meta font-semibold">Kategori</legend>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($categories as $category)
-                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-meta transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2"
+                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-meta font-semibold transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2"
                                 :class="categoryId === '{{ $category->id }}' ? 'border-primary bg-primary text-white' : 'border-line bg-surface hover:bg-bg'">
                                 <input type="radio" name="category_id" value="{{ $category->id }}" class="sr-only" x-model="categoryId">
-                                <span class="h-2 w-2 rounded-full" style="background-color: {{ $category->color }}"></span>{{ $category->name }}
+                                <span aria-hidden="true">{{ $category->emoji() }}</span>{{ $category->name }}
                             </label>
                         @endforeach
                     </div>
@@ -72,11 +72,11 @@
             <fieldset class="min-w-0 space-y-3">
                 <legend class="text-meta font-semibold">Dibagi ke siapa?</legend>
                 <input type="hidden" name="split_type" :value="split">
-                <div class="grid grid-cols-2 rounded-control border border-line bg-surface p-1" role="tablist">
+                <div class="grid grid-cols-2 rounded-full border border-line/70 bg-surface p-1" role="tablist">
                     <button type="button" role="tab" :aria-selected="split === 'equal'" @click="split = 'equal'"
-                        class="h-9 rounded-[4px] font-semibold transition-colors duration-150 ease-out focus-ring" :class="split === 'equal' ? 'bg-primary text-white' : 'text-ink-muted hover:text-ink'">Bagi rata</button>
+                        class="h-9 rounded-full font-semibold transition-colors duration-150 ease-out focus-ring" :class="split === 'equal' ? 'bg-primary text-white' : 'text-ink-muted hover:text-ink'">Bagi rata</button>
                     <button type="button" role="tab" :aria-selected="split === 'exact'" @click="split = 'exact'"
-                        class="h-9 rounded-[4px] font-semibold transition-colors duration-150 ease-out focus-ring" :class="split === 'exact' ? 'bg-primary text-white' : 'text-ink-muted hover:text-ink'">Nominal tertentu</button>
+                        class="h-9 rounded-full font-semibold transition-colors duration-150 ease-out focus-ring" :class="split === 'exact' ? 'bg-primary text-white' : 'text-ink-muted hover:text-ink'">Nominal tertentu</button>
                 </div>
 
                 <ul x-show="split === 'equal'" class="card divide-y divide-line">
@@ -86,7 +86,7 @@
                                 <span class="flex min-w-0 items-center gap-3">
                                     <input type="checkbox" value="{{ $member->id }}" x-model="participants" :name="split === 'equal' ? 'participants[]' : ''"
                                         class="h-5 w-5 rounded border-line text-primary focus:ring-primary">
-                                    <span class="truncate">{{ $member->name }}</span>
+                                    <x-avatar :user="$member" size="sm" /><span class="truncate">{{ $member->name }}</span>
                                 </span>
                                 <span class="money text-ink-muted" x-text="equalShares[{{ $member->id }}] !== undefined ? format(equalShares[{{ $member->id }}]) : 'Tidak ikut'"></span>
                             </label>
@@ -98,10 +98,10 @@
                     <ul class="card divide-y divide-line">
                         @foreach ($members as $member)
                             <li class="flex items-center justify-between gap-3 px-4 py-2.5">
-                                <label for="share_{{ $member->id }}" class="min-w-0 truncate">{{ $member->name }}</label>
+                                <label for="share_{{ $member->id }}" class="flex min-w-0 items-center gap-3"><x-avatar :user="$member" size="sm" /><span class="truncate">{{ $member->name }}</span></label>
                                 <input type="hidden" :name="split === 'exact' ? 'participants[]' : ''" value="{{ $member->id }}">
                                 <div class="flex items-center gap-2">
-                                    <button type="button" class="text-meta text-primary hover:underline focus-ring rounded-sm" x-show="remaining > 0" @click="fillRemaining({{ $member->id }})">Isi sisa</button>
+                                    <button type="button" class="px-1 py-1 text-meta font-semibold text-primary hover:underline focus-ring rounded-sm" x-show="remaining > 0" @click="fillRemaining({{ $member->id }})">Isi sisa</button>
                                     <div class="flex w-36 items-center rounded-control border border-line bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary">
                                         <span class="pl-3 text-meta text-ink-muted">Rp</span>
                                         <input id="share_{{ $member->id }}" type="text" inputmode="numeric" autocomplete="off" placeholder="0"
@@ -147,9 +147,10 @@
             </div>
 
             <div class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 border-t border-line bg-bg/95 px-4 py-3 sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 lg:static">
+                <p id="save_hint" x-show="!valid" x-text="missing" aria-live="polite" class="mb-2 text-center text-meta text-ink-muted sm:text-right"></p>
                 <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <a href="{{ $editing ? route('houses.expenses.show', [$house, $expense]) : route('houses.expenses.index', $house) }}" class="link text-center">Batal</a>
-                    <x-button size="lg" x-bind:disabled="!valid" class="w-full sm:w-auto">Simpan pengeluaran</x-button>
+                    <x-button size="lg" x-bind:disabled="!valid" aria-describedby="save_hint" class="w-full sm:w-auto">Simpan pengeluaran</x-button>
                 </div>
             </div>
         </form>

@@ -6,7 +6,7 @@
             @foreach ($houses as $house)
                 <li>
                     <a href="{{ route('houses.show', $house) }}" class="flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-150 ease-out hover:bg-bg focus-ring rounded-card">
-                        <span class="min-w-0">
+                        <span class="min-w-0 flex-1">
                             <span class="block truncate font-semibold">{{ $house->name }}</span>
                             <span class="block text-meta text-ink-muted">{{ $house->members_count }} anggota · kamu {{ $house->pivot->role }}</span>
                         </span>
@@ -23,7 +23,7 @@
 
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="card p-6" aria-labelledby="buat-kos">
-            <h2 id="buat-kos" class="font-bold">Buat kos baru</h2>
+            <h2 id="buat-kos" class="text-title font-bold">Buat kos baru</h2>
             <p class="mt-1 text-meta text-ink-muted">Kamu otomatis jadi bendahara dan dapat kode undangan untuk teman kos.</p>
             <form method="POST" action="{{ route('houses.store') }}" class="mt-5 space-y-4">
                 @csrf
@@ -35,7 +35,7 @@
         </section>
 
         <section class="card p-6" aria-labelledby="gabung-kos">
-            <h2 id="gabung-kos" class="font-bold">Gabung pakai kode</h2>
+            <h2 id="gabung-kos" class="text-title font-bold">Gabung pakai kode</h2>
             <p class="mt-1 text-meta text-ink-muted">Minta kode 6 karakter ke bendahara kosmu.</p>
             <form method="POST" action="{{ route('houses.join') }}" class="mt-5" x-data="codeInput(@js(old('invite_code', '')))">
                 @csrf
@@ -52,7 +52,8 @@
                 @error('invite_code')
                     <p class="mt-1.5 text-meta text-negative">{{ $message }}</p>
                 @enderror
-                <x-button class="mt-5 w-full sm:w-auto" x-bind:disabled="code.length !== 6" data-loading="Mencari kos...">Gabung kos</x-button>
+                <x-button class="mt-5 w-full sm:w-auto" x-bind:disabled="code.length !== 6" aria-describedby="join_hint" data-loading="Mencari kos...">Gabung kos</x-button>
+                <p id="join_hint" x-show="code.length !== 6" class="mt-2 text-meta text-ink-muted">Isi 6 karakter kode undangan.</p>
             </form>
         </section>
     </div>

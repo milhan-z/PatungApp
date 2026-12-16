@@ -54,7 +54,7 @@ class BalanceService
     }
 
     /**
-     * Saran pelunasan dengan jumlah transfer sesedikit mungkin (greedy, maksimal n-1 transfer).
+     * Saran pelunasan dengan cara greedy: maksimal n-1 transfer untuk n anggota yang saldonya tidak nol.
      *
      * @param  array<int, int>  $balances
      * @return array<int, array{from: int, to: int, amount: int}>

@@ -32,7 +32,7 @@
             const horizontal = @js($horizontal);
             const valueAxis = {
                 beginAtZero: true,
-                grid: { color: '#E4E2DD' },
+                grid: { color: '#EEECE6' },
                 border: { display: false },
                 ticks: {
                     color: '#5F5B55',
@@ -58,7 +58,8 @@
                     datasets: [{
                         data: @js(array_values($values)),
                         backgroundColor: @js($colors ? array_values($colors) : '#1F3A32'),
-                        borderRadius: 4,
+                        borderRadius: 8,
+                        borderSkipped: false,
                         maxBarThickness: horizontal ? 22 : 40,
                     }],
                 },

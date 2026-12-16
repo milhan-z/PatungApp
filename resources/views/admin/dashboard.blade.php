@@ -40,7 +40,7 @@
     <section class="mt-10" aria-labelledby="kos-terbaru">
         <div class="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="kos-terbaru" class="font-bold">Kos terbaru</h2>
-            <a href="{{ route('admin.houses.index') }}" class="link text-meta">Lihat semua kos</a>
+            <a href="{{ route('admin.houses.index') }}" class="link inline-block py-1 text-meta">Lihat semua kos</a>
         </div>
         @if ($latestHouses->isEmpty())
             <x-empty-state title="Belum ada kos." text="Kos muncul di sini setelah pengguna membuatnya." />
