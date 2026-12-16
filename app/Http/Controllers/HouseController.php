@@ -2,14 +2,120 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\JoinHouseRequest;
+use App\Http\Requests\StoreHouseRequest;
 use App\Models\House;
+use App\Models\Settlement;
+use App\Services\BalanceService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class HouseController extends Controller
 {
-    public function show(House $house)
+    public function __construct(private BalanceService $balances)
+    {
+    }
+
+    public function index(Request $request): View
+    {
+        $houses = $request->user()->houses()->withCount('members')->orderBy('name')->get();
+
+        $myBalances = $houses->mapWithKeys(fn (House $house) => [
+            $house->id => $this->balances->balancesFor($house)[$request->user()->id] ?? 0,
+        ]);
+
+        return view('houses.index', compact('houses', 'myBalances'));
+    }
+
+    public function store(StoreHouseRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $house = DB::transaction(function () use ($request, $user) {
+            $house = House::create([
+                ...$request->validated(),
+                'invite_code' => House::generateInviteCode(),
+                'created_by' => $user->id,
+            ]);
+
+            $house->members()->attach($user->id, ['role' => 'bendahara', 'joined_at' => now()]);
+            $house->log($user, "{$user->firstName()} membuat kos {$house->name}");
+
+            return $house;
+        });
+
+        return redirect()->route('houses.edit', $house)
+            ->with('success', "Kos {$house->name} sudah dibuat. Bagikan kode {$house->invite_code} ke teman kosmu.");
+    }
+
+    public function join(JoinHouseRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $house = $request->house();
+
+        $house->members()->attach($user->id, ['role' => 'anggota', 'joined_at' => now()]);
+        $house->log($user, "{$user->firstName()} bergabung ke kos");
+
+        return redirect()->route('houses.show', $house)->with('success', "Kamu sudah bergabung ke {$house->name}.");
+    }
+
+    public function show(Request $request, House $house): View
     {
         $this->authorize('view', $house);
 
-        return view('houses.show', compact('house'));
+        $user = $request->user();
+        $month = $this->selectedMonth($request);
+        $members = $house->members;
+
+        $balances = $this->balances->balancesFor($house);
+        $suggestions = collect($this->balances->suggestions($balances));
+        $pendingPairs = $this->balances->pendingPairs($house);
+
+        $monthExpenses = $house->expenses()
+            ->whereBetween('expense_date', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()]);
+
+        return view('houses.show', [
+            'house' => $house,
+            'month' => $month,
+            'members' => $members->keyBy('id'),
+            'myBalance' => $balances[$user->id] ?? 0,
+            'myDebts' => $suggestions->where('from', $user->id)->values(),
+            'myCredits' => $suggestions->where('to', $user->id)->values(),
+            'pendingPairs' => $pendingPairs,
+            'monthTotal' => (int) (clone $monthExpenses)->sum('amount'),
+            'monthCount' => (clone $monthExpenses)->count(),
+            'pendingCount' => $house->settlements()->where('status', 'pending')->count(),
+            'incoming' => Settlement::with('fromUser')
+                ->where('house_id', $house->id)
+                ->where('to_user_id', $user->id)
+                ->where('status', 'pending')
+                ->latest()
+                ->get(),
+            'activities' => $house->activityLogs()->with('user')->latest('created_at')->latest('id')->limit(5)->get(),
+        ]);
+    }
+
+    public function edit(Request $request, House $house): View
+    {
+        $this->authorize('view', $house);
+
+        return view('houses.edit', [
+            'house' => $house,
+            'members' => $house->members,
+            'balances' => $this->balances->balancesFor($house),
+            'isTreasurer' => $request->user()->isTreasurerOf($house),
+        ]);
+    }
+
+    public function update(StoreHouseRequest $request, House $house): RedirectResponse
+    {
+        $this->authorize('update', $house);
+
+        $house->update($request->validated());
+        $house->log($request->user(), "{$request->user()->firstName()} mengubah info kos");
+
+        return redirect()->route('houses.edit', $house)->with('success', 'Info kos sudah disimpan.');
     }
 }
