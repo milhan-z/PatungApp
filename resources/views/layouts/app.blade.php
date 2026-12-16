@@ -107,7 +107,7 @@
         </a>
     </header>
 
-    <main id="konten" class="pb-28 lg:pb-12 lg:pl-60">
+    <main id="konten" class="pb-28 lg:pb-12 lg:pl-60" x-data>
         <div class="mx-auto max-w-content px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
             {{ $slot }}
         </div>
