@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\JoinHouseRequest;
 use App\Http\Requests\StoreHouseRequest;
+use App\Models\Expense;
 use App\Models\House;
 use App\Models\Settlement;
 use App\Services\BalanceService;
+use App\Services\ExpenseStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +63,7 @@ class HouseController extends Controller
         return redirect()->route('houses.show', $house)->with('success', "Kamu sudah bergabung ke {$house->name}.");
     }
 
-    public function show(Request $request, House $house): View
+    public function show(Request $request, House $house, ExpenseStats $stats): View
     {
         $this->authorize('view', $house);
 
@@ -73,7 +75,7 @@ class HouseController extends Controller
         $suggestions = collect($this->balances->suggestions($balances));
         $pendingPairs = $this->balances->pendingPairs($house);
 
-        $monthExpenses = $house->expenses()
+        $monthExpenses = Expense::where('house_id', $house->id)
             ->betweenDates($month, $month->copy()->endOfMonth());
 
         return view('houses.show', [
@@ -84,6 +86,8 @@ class HouseController extends Controller
             'myDebts' => $suggestions->where('from', $user->id)->values(),
             'myCredits' => $suggestions->where('to', $user->id)->values(),
             'pendingPairs' => $pendingPairs,
+            'byCategory' => $stats->byCategory($monthExpenses),
+            'monthly' => $stats->monthlyTotals(Expense::where('house_id', $house->id), $month),
             'monthTotal' => (int) (clone $monthExpenses)->sum('amount'),
             'monthCount' => (clone $monthExpenses)->count(),
             'pendingCount' => $house->settlements()->where('status', 'pending')->count(),

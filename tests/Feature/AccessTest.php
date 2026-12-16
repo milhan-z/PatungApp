@@ -28,6 +28,14 @@ class AccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_admin_can_open_admin_dashboard(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Ringkasan admin');
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/houses')->assertRedirect(route('login'));

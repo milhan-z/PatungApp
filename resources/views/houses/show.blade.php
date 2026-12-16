@@ -64,6 +64,23 @@
         · {{ $pendingCount }} pembayaran menunggu
     </p>
 
+    <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        <section class="card min-w-0 p-5" aria-labelledby="grafik-kategori">
+            <h2 id="grafik-kategori" class="font-bold">Per kategori, {{ $month->translatedFormat('F') }}</h2>
+            @if ($byCategory->isEmpty())
+                <p class="mt-6 pb-4 text-meta text-ink-muted">Belum ada pengeluaran di bulan ini.</p>
+            @else
+                <x-bar-chart id="chart-kategori" class="mt-4" horizontal :label="'Total pengeluaran per kategori '.$month->translatedFormat('F Y')"
+                    :labels="$byCategory->pluck('name')->all()" :values="$byCategory->pluck('total')->all()" :colors="$byCategory->pluck('color')->all()" />
+            @endif
+        </section>
+        <section class="card min-w-0 p-5" aria-labelledby="grafik-bulanan">
+            <h2 id="grafik-bulanan" class="font-bold">6 bulan terakhir</h2>
+            <x-bar-chart id="chart-bulanan" class="mt-4" label="Total pengeluaran 6 bulan terakhir"
+                :labels="array_keys($monthly)" :values="array_values($monthly)" />
+        </section>
+    </div>
+
     @if ($incoming->isNotEmpty())
         <section class="mt-10" aria-labelledby="menunggu">
             <h2 id="menunggu" class="mb-3 font-bold">Menunggu konfirmasimu</h2>
