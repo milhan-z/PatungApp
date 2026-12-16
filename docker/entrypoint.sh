@@ -39,4 +39,10 @@ if [ "${RUN_DEMO_SEED:-false}" = "true" ]; then
     fi
 fi
 
+# Kalau container jalan sebagai root (mis. Railway dengan volume), file cache dari
+# perintah artisan di atas dimiliki root. Serahkan lagi ke www-data supaya Apache bisa menulis.
+if [ "$(id -u)" = "0" ]; then
+    chown -R www-data:www-data storage bootstrap/cache
+fi
+
 exec apache2-foreground
