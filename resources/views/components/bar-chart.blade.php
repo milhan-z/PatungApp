@@ -38,6 +38,8 @@
                     color: '#5F5B55',
                     font: { family: 'Plus Jakarta Sans', size: 12 },
                     precision: 0,
+                    maxRotation: 0,
+                    autoSkip: true,
                     callback: (value) => currency
                         ? (value >= 1000000 ? 'Rp' + (value / 1000000).toLocaleString('id-ID') + ' jt' : value >= 1000 ? 'Rp' + (value / 1000) + 'rb' : 'Rp' + value)
                         : value,

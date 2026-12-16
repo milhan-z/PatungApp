@@ -18,6 +18,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+ ]+$/'],
             'email' => [
                 'required',
                 'string',
@@ -27,5 +28,10 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['phone.regex' => 'Nomor HP hanya boleh berisi angka, spasi, dan tanda +.'];
     }
 }
