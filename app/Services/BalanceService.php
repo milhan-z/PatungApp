@@ -155,21 +155,22 @@ class BalanceService
         };
 
         $add(Expense::where('house_id', $house->id)
-            ->whereBetween('expense_date', [$from->toDateString(), $to->toDateString()])
+            ->betweenDates($from, $to)
             ->groupBy('paid_by')
             ->selectRaw('paid_by as user_id, SUM(amount) as total')
             ->pluck('total', 'user_id'), 'paid');
 
         $add(ExpenseShare::join('expenses', 'expenses.id', '=', 'expense_shares.expense_id')
             ->where('expenses.house_id', $house->id)
-            ->whereBetween('expenses.expense_date', [$from->toDateString(), $to->toDateString()])
+            ->where('expenses.expense_date', '>=', $from->toDateString())
+            ->where('expenses.expense_date', '<', $to->copy()->addDay()->toDateString())
             ->groupBy('expense_shares.user_id')
             ->selectRaw('expense_shares.user_id as user_id, SUM(expense_shares.amount) as total')
             ->pluck('total', 'user_id'), 'share');
 
         $confirmed = Settlement::where('house_id', $house->id)
             ->where('status', 'confirmed')
-            ->whereBetween('paid_at', [$from->toDateString(), $to->toDateString()]);
+            ->betweenDates($from, $to);
 
         $add((clone $confirmed)->groupBy('from_user_id')
             ->selectRaw('from_user_id as user_id, SUM(amount) as total')

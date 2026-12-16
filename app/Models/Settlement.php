@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,5 +49,15 @@ class Settlement extends Model
     public function receiptNumber(): string
     {
         return sprintf('PA-%s-%04d', $this->paid_at->format('Ym'), $this->id);
+    }
+
+    /**
+     * Batas akhir dibuat "kurang dari hari berikutnya" supaya tanggal akhir ikut terhitung
+     * baik di MySQL maupun SQLite (yang menyimpan tanggal beserta jamnya).
+     */
+    public function scopeBetweenDates(Builder $query, CarbonInterface $from, CarbonInterface $to): Builder
+    {
+        return $query->where('paid_at', '>=', $from->toDateString())
+            ->where('paid_at', '<', $to->copy()->addDay()->toDateString());
     }
 }

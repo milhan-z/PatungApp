@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,5 +49,15 @@ class Expense extends Model
     public function shares(): HasMany
     {
         return $this->hasMany(ExpenseShare::class);
+    }
+
+    /**
+     * Batas akhir dibuat "kurang dari hari berikutnya" supaya tanggal akhir ikut terhitung
+     * baik di MySQL maupun SQLite (yang menyimpan tanggal beserta jamnya).
+     */
+    public function scopeBetweenDates(Builder $query, CarbonInterface $from, CarbonInterface $to): Builder
+    {
+        return $query->where('expense_date', '>=', $from->toDateString())
+            ->where('expense_date', '<', $to->copy()->addDay()->toDateString());
     }
 }

@@ -74,7 +74,7 @@ class HouseController extends Controller
         $pendingPairs = $this->balances->pendingPairs($house);
 
         $monthExpenses = $house->expenses()
-            ->whereBetween('expense_date', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()]);
+            ->betweenDates($month, $month->copy()->endOfMonth());
 
         return view('houses.show', [
             'house' => $house,

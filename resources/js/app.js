@@ -98,4 +98,57 @@ Alpine.data('copyText', (text) => ({
     },
 }));
 
+Alpine.data('expenseForm', (config) => ({
+    members: config.members,
+    amountText: window.formatThousands(config.amount),
+    title: config.title,
+    categoryId: String(config.categoryId ?? ''),
+    split: config.split,
+    participants: config.participants.map(String),
+    shareTexts: Object.fromEntries(config.members.map((m) => [m.id, window.formatThousands(config.shares[m.id] ?? '')])),
+    receiptPreview: null,
+
+    get amount() {
+        return window.parseThousands(this.amountText);
+    },
+    // Sama dengan BalanceService::splitEqually: sisa Rp1 diberikan ke id terkecil lebih dulu.
+    get equalShares() {
+        const ids = this.participants.map(Number).sort((a, b) => a - b);
+        if (!ids.length) return {};
+        const base = Math.floor(this.amount / ids.length);
+        const remainder = this.amount % ids.length;
+        return Object.fromEntries(ids.map((id, index) => [id, base + (index < remainder ? 1 : 0)]));
+    },
+    get exactTotal() {
+        return this.members.reduce((sum, m) => sum + window.parseThousands(this.shareTexts[m.id]), 0);
+    },
+    get remaining() {
+        return this.amount - this.exactTotal;
+    },
+    get valid() {
+        if (this.amount < 500 || !this.title.trim() || !this.categoryId) return false;
+        if (this.split === 'equal') return this.participants.length > 0;
+        return this.exactTotal > 0 && this.remaining === 0;
+    },
+    format(value) {
+        return window.rupiah(value);
+    },
+    onAmount(event) {
+        this.amountText = window.formatThousands(event.target.value);
+        event.target.value = this.amountText;
+    },
+    onShare(id, event) {
+        this.shareTexts[id] = window.formatThousands(event.target.value);
+        event.target.value = this.shareTexts[id];
+    },
+    fillRemaining(id) {
+        const current = window.parseThousands(this.shareTexts[id]);
+        this.shareTexts[id] = window.formatThousands(Math.max(0, current + this.remaining));
+    },
+    previewReceipt(event) {
+        const file = event.target.files[0];
+        this.receiptPreview = file && file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+    },
+}));
+
 Alpine.start();
