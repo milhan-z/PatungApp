@@ -45,4 +45,10 @@ if [ "$(id -u)" = "0" ]; then
     chown -R www-data:www-data storage bootstrap/cache
 fi
 
+# mod_php hanya jalan dengan mpm_prefork. Pastikan MPM lain tidak ikut aktif,
+# karena Apache menolak start kalau ada dua MPM ("More than one MPM loaded").
+if [ -w /etc/apache2/mods-enabled ]; then
+    rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+fi
+
 exec apache2-foreground

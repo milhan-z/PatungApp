@@ -14,6 +14,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" gd pdo_mysql mbstring intl zip opcache \
     && a2enmod rewrite \
+    && (a2dismod -f mpm_event mpm_worker || true) \
+    && a2enmod mpm_prefork \
     && useradd -m -u 1000 user \
     && rm -rf /var/lib/apt/lists/*
 
