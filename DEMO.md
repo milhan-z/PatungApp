@@ -2,6 +2,8 @@
 
 ## Persiapan (sebelum asisten datang)
 
+Butuh PHP 8.3 (Laravel 13 tidak jalan di PHP 8.2 bawaan XAMPP 8.2). MariaDB dari XAMPP tetap bisa dipakai.
+
 ```bash
 # pastikan MySQL/MariaDB jalan dan .env sudah benar
 php artisan migrate:fresh --seed
@@ -58,10 +60,11 @@ Nomor dalam kurung merujuk ke ketentuan dosen.
    - Wildan (anggota) membuka pengeluaran buatan Hilman: tombol edit/hapus tidak ada; membuka URL edit langsung mendapat 403.
    - Hilman membuka `/houses/2` (bukan anggota): 403.
    - Pengaturan kos (hanya bendahara): edit info dan rekening, jadikan anggota bendahara, keluarkan anggota. Mengeluarkan anggota yang saldonya belum nol ditolak dengan pesan yang jelas.
+   - Hapus kos (hanya bendahara, di bagian bawah Pengaturan kos): pada Keputih Gg. 2 ditolak karena saldo anggota belum nol. Untuk contoh yang berhasil, buat kos baru lalu hapus.
    - Gabung kos: daftar akun baru, masukkan kode `MLY7CQ`.
 9. **Admin (2, 4).** Login sebagai admin: dashboard admin (jumlah pengguna, kos, dan transaksi bulan ini; grafik transaksi per bulan; 5 kategori terbanyak; kos terbaru), CRUD Kategori (menghapus kategori yang dipakai ditolak: "Kategori X dipakai N pengeluaran, jadi tidak bisa dihapus."), Pengguna (nonaktifkan Bima, lalu coba login sebagai Bima: "Akun ini dinonaktifkan admin."; aktifkan lagi), daftar semua kos. User biasa membuka `/admin` mendapat 403.
 10. **Responsif (7).** Buka DevTools, mode HP 375px: sidebar berubah jadi navigasi bawah dengan tombol + di tengah dan menu "Lainnya".
-11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (85 tes lulus).
+11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (89 tes lulus).
 
 ## Penjelasan file penting
 
@@ -85,12 +88,12 @@ Nomor dalam kurung merujuk ke ketentuan dosen.
 
 ### Controller (`app/Http/Controllers`)
 Controller tipis: validasi di Form Request (`app/Http/Requests`), otorisasi di Policy, hitungan di Service.
-- `HouseController` (buat, gabung pakai kode, beranda kos, pengaturan), `HouseMemberController` (ubah peran, keluarkan anggota beserta aturannya), `ExpenseController` (resource + salin bulan lalu), `BalanceController`, `SettlementController` (catat, terima, tolak, batal), `ReportController` (PDF bulanan dan kuitansi).
+- `HouseController` (buat, gabung pakai kode, beranda kos, pengaturan, hapus kos), `HouseMemberController` (ubah peran, keluarkan anggota beserta aturannya), `ExpenseController` (resource + salin bulan lalu), `BalanceController`, `SettlementController` (catat, terima, tolak, batal), `ReportController` (PDF bulanan dan kuitansi).
 - `Admin/*`: dashboard, kategori, pengguna, kos.
 
 ### Hak akses
 - Middleware `admin` (`EnsureUserIsAdmin`) untuk `/admin`; `EnsureUserIsActive` mengeluarkan pengguna yang dinonaktifkan meskipun sedang login.
-- `HousePolicy`: lihat kos (anggota), ubah dan kelola anggota (bendahara), unduh laporan (anggota atau admin).
+- `HousePolicy`: lihat kos (anggota), ubah, kelola anggota, dan hapus kos (bendahara), unduh laporan (anggota atau admin).
 - `ExpensePolicy`: tambah (anggota), ubah/hapus (bendahara atau pembuatnya).
 - `SettlementPolicy`: terima/tolak (hanya penerima, selama menunggu), batal (hanya pengirim, selama menunggu), kuitansi (hanya yang sudah diterima).
 
@@ -102,12 +105,13 @@ Controller tipis: validasi di Form Request (`app/Http/Requests`), otorisasi di P
 ### Lain-lain
 - `database/seeders/DemoSeeder.php`: data demo tiga bulan, tanggal tetap lewat `Carbon::setTestNow`.
 - `routes/web.php`: semua route; pengeluaran memakai `Route::resource(...)->scoped()` supaya pengeluaran kos lain tidak bisa diakses lewat URL.
-- `tests/`: 85 tes (perhitungan saldo dan greedy, hak akses, CRUD, PDF, admin).
+- `tests/`: 89 tes (perhitungan saldo dan greedy, hak akses, CRUD, PDF, admin).
 
 ## Pertanyaan yang mungkin muncul
 
 - **Kenapa saldo tidak disimpan di tabel?** Supaya tidak pernah selisih. Setiap ubah atau hapus pengeluaran langsung tercermin tanpa sinkronisasi.
 - **Kenapa pembayaran harus dikonfirmasi?** Penerima yang tahu uangnya benar-benar masuk. Selama menunggu, saldo belum berubah.
 - **Kalau Rp100.000 dibagi 3?** 33.334, 33.333, 33.333. Rp1 sisanya diberikan ke anggota dengan id terkecil.
+- **Kalau kos dihapus, datanya ke mana?** Hanya bendahara yang bisa, dan hanya kalau semua saldo nol dan tidak ada pembayaran yang menunggu. Pengeluaran, pembayaran, riwayat, beserta file nota dan bukti transfer ikut terhapus.
 - **Bagaimana kalau ada anggota yang keluar?** Dia hanya bisa keluar kalau saldonya nol. Pengeluaran lama yang melibatkan dia dikunci (tidak bisa diubah atau dihapus), karena mengubahnya akan menggeser saldo orang yang sudah tidak ada. "Salin dari bulan lalu" juga hanya menyalin ke anggota yang masih ada, dan dibagi rata ulang kalau ada yang keluar.
 - **Kenapa admin tidak bisa edit pengeluaran kos?** Admin mengelola aplikasi (kategori, pengguna), bukan isi kos. Hak di dalam kos mengikuti peran di `house_members`.

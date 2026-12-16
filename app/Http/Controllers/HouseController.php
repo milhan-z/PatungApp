@@ -12,6 +12,7 @@ use App\Services\ExpenseStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class HouseController extends Controller
@@ -121,5 +122,34 @@ class HouseController extends Controller
         $house->log($request->user(), "{$request->user()->firstName()} mengubah info kos");
 
         return redirect()->route('houses.edit', $house)->with('success', 'Info kos sudah disimpan.');
+    }
+
+    /**
+     * Hapus kos beserta semua datanya. Hanya bendahara, dan hanya kalau semua saldo sudah nol
+     * dan tidak ada pembayaran yang menunggu konfirmasi, supaya tidak ada utang yang hilang.
+     */
+    public function destroy(Request $request, House $house): RedirectResponse
+    {
+        $this->authorize('delete', $house);
+
+        $unsettled = collect($this->balances->balancesFor($house))->filter()->count();
+        if ($unsettled > 0) {
+            return back()->with('error', "Masih ada {$unsettled} anggota yang saldonya belum nol. Lunasi dulu sebelum menghapus kos.");
+        }
+
+        if ($house->settlements()->where('status', 'pending')->exists()) {
+            return back()->with('error', 'Masih ada pembayaran yang menunggu konfirmasi. Selesaikan dulu sebelum menghapus kos.');
+        }
+
+        $files = $house->expenses()->whereNotNull('receipt_path')->pluck('receipt_path')
+            ->merge($house->settlements()->whereNotNull('proof_path')->pluck('proof_path'))
+            ->all();
+
+        $name = $house->name;
+        $house->delete();
+        Storage::disk('public')->delete($files);
+        session()->forget('current_house_id');
+
+        return redirect()->route('houses.index')->with('success', "{$name} beserta semua datanya sudah dihapus.");
     }
 }

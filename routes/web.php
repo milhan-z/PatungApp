@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/houses/{house}', [HouseController::class, 'show'])->name('houses.show');
     Route::get('/houses/{house}/settings', [HouseController::class, 'edit'])->name('houses.edit');
     Route::put('/houses/{house}/settings', [HouseController::class, 'update'])->name('houses.update');
+    Route::delete('/houses/{house}', [HouseController::class, 'destroy'])->name('houses.destroy');
 
     Route::patch('/houses/{house}/members/{user}/role', [HouseMemberController::class, 'updateRole'])->name('houses.members.role');
     Route::delete('/houses/{house}/members/{user}', [HouseMemberController::class, 'destroy'])->name('houses.members.destroy');

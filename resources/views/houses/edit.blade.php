@@ -86,4 +86,15 @@
             :text="$members->count() === 1 ? 'Kamu satu-satunya anggota, jadi kos ini beserta semua datanya akan dihapus.' : 'Kamu perlu kode undangan lagi kalau mau bergabung kembali.'"
             :action="route('houses.members.destroy', [$house, $user])" confirm-label="Keluar dari kos" />
     </section>
+
+    @if ($isTreasurer)
+        <section class="mt-10 border-t border-line pt-6" aria-labelledby="hapus-kos">
+            <h2 id="hapus-kos" class="font-bold">Hapus kos</h2>
+            <p class="mt-1 text-meta text-ink-muted">Kos hanya bisa dihapus kalau saldo semua anggota sudah nol dan tidak ada pembayaran yang menunggu konfirmasi.</p>
+            <x-button type="button" variant="secondary" class="mt-3 text-negative" @click="$dispatch('open-confirm', 'hapus-kos')">Hapus kos</x-button>
+            <x-confirm-dialog name="hapus-kos" :title="'Hapus '.$house->name.'?'"
+                text="Semua pengeluaran, pembayaran, dan riwayat aktivitas kos ini ikut terhapus dan tidak bisa dikembalikan."
+                :action="route('houses.destroy', $house)" confirm-label="Hapus kos" />
+        </section>
+    @endif
 </x-app-layout>

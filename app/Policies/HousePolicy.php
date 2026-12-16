@@ -22,6 +22,13 @@ class HousePolicy
             : Response::deny('Hanya bendahara yang bisa mengubah pengaturan kos.');
     }
 
+    public function delete(User $user, House $house): Response
+    {
+        return $user->isTreasurerOf($house)
+            ? Response::allow()
+            : Response::deny('Hanya bendahara yang bisa menghapus kos.');
+    }
+
     public function manageMembers(User $user, House $house): Response
     {
         return $this->update($user, $house);
