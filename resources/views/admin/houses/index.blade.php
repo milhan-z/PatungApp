@@ -13,7 +13,7 @@
     @if ($houses->isEmpty())
         <x-empty-state :title="$search ? 'Tidak ada kos bernama "'.$search.'".' : 'Belum ada kos.'" :text="$search ? 'Coba kata kunci lain.' : 'Kos muncul setelah pengguna membuatnya.'" />
     @else
-        <div class="card overflow-x-auto">
+        <div class="card relative overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead class="border-b border-line text-meta text-ink-muted">
                     <tr>

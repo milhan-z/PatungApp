@@ -39,7 +39,7 @@
             {{-- Untuk apa --}}
             <div class="space-y-4">
                 <x-input label="Untuk apa?" name="title" x-model="title" maxlength="100" placeholder="Wifi Desember" />
-                <fieldset>
+                <fieldset class="min-w-0">
                     <legend class="mb-1.5 text-meta font-semibold">Kategori</legend>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($categories as $category)
@@ -69,7 +69,7 @@
             </div>
 
             {{-- Dibagi ke siapa --}}
-            <fieldset class="space-y-3">
+            <fieldset class="min-w-0 space-y-3">
                 <legend class="text-meta font-semibold">Dibagi ke siapa?</legend>
                 <input type="hidden" name="split_type" :value="split">
                 <div class="grid grid-cols-2 rounded-control border border-line bg-surface p-1" role="tablist">
@@ -137,7 +137,7 @@
                             class="block w-full text-meta file:mr-3 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:py-2 file:font-semibold file:text-ink hover:file:bg-bg">
                         <p class="text-meta text-ink-muted">JPG atau PNG, maksimal 2 MB.</p>
                         @error('receipt')<p class="text-meta text-negative">{{ $message }}</p>@enderror
-                        <img x-show="receiptPreview" :src="receiptPreview" alt="Pratinjau struk" class="mt-2 max-h-48 rounded-control border border-line">
+                        <img x-show="receiptPreview" x-cloak :src="receiptPreview" alt="Pratinjau struk" class="mt-2 max-h-48 rounded-control border border-line">
                         @if ($expense->receipt_path)
                             <img x-show="!receiptPreview" src="{{ Storage::url($expense->receipt_path) }}" alt="Struk saat ini" class="mt-2 max-h-48 rounded-control border border-line">
                         @endif

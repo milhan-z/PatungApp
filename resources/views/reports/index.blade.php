@@ -21,7 +21,7 @@
             @if ($byCategory->isEmpty())
                 <x-empty-state title="Belum ada pengeluaran di bulan ini." />
             @else
-                <div class="card overflow-x-auto">
+                <div class="card relative overflow-x-auto">
                     <table class="w-full text-left">
                         <thead class="border-b border-line text-meta text-ink-muted">
                             <tr>
@@ -49,7 +49,7 @@
 
         <section aria-labelledby="per-anggota" class="min-w-0">
             <h2 id="per-anggota" class="mb-3 font-bold">Per anggota</h2>
-            <div class="card overflow-x-auto">
+            <div class="card relative overflow-x-auto">
                 <table class="w-full min-w-[420px] text-left">
                     <thead class="border-b border-line text-meta text-ink-muted">
                         <tr>

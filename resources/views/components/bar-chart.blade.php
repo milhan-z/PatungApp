@@ -40,8 +40,9 @@
                     precision: 0,
                     maxRotation: 0,
                     autoSkip: true,
+                    maxTicksLimit: horizontal ? 4 : 6,
                     callback: (value) => currency
-                        ? (value >= 1000000 ? 'Rp' + (value / 1000000).toLocaleString('id-ID') + ' jt' : value >= 1000 ? 'Rp' + (value / 1000) + 'rb' : 'Rp' + value)
+                        ? (value >= 1000000000 ? 'Rp' + (value / 1000000000).toLocaleString('id-ID') + ' M' : value >= 1000000 ? 'Rp' + (value / 1000000).toLocaleString('id-ID') + ' jt' : value >= 1000 ? 'Rp' + (value / 1000) + 'rb' : 'Rp' + value)
                         : value,
                 },
             };

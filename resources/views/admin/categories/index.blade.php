@@ -9,7 +9,7 @@
         <x-empty-state title="Belum ada kategori." text="Tambahkan kategori seperti Listrik, Wifi, atau Galon."
             :action-url="route('admin.categories.create')" action-label="Tambah kategori" />
     @else
-        <div class="card overflow-x-auto">
+        <div class="card relative overflow-x-auto">
             <table class="w-full min-w-[520px] text-left">
                 <thead class="border-b border-line text-meta text-ink-muted">
                     <tr>

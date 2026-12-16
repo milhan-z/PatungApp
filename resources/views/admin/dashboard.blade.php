@@ -45,7 +45,7 @@
         @if ($latestHouses->isEmpty())
             <x-empty-state title="Belum ada kos." text="Kos muncul di sini setelah pengguna membuatnya." />
         @else
-            <div class="card overflow-x-auto">
+            <div class="card relative overflow-x-auto">
                 <table class="w-full min-w-[560px] text-left">
                     <thead class="border-b border-line text-meta text-ink-muted">
                         <tr>

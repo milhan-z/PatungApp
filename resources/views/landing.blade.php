@@ -31,9 +31,9 @@
 
             <figure class="mt-12 lg:mt-16">
                 <img src="{{ asset('images/dashboard.png') }}" width="1280" height="800" loading="lazy"
-                    alt="Tampilan dashboard kos di PatungApp: kartu saldo, grafik pengeluaran per kategori, dan pembayaran yang menunggu konfirmasi."
+                    alt="Tampilan beranda kos di PatungApp: kartu saldo, grafik pengeluaran per kategori, dan pembayaran yang menunggu konfirmasi."
                     class="w-full rounded-card border border-line">
-                <figcaption class="mt-3 text-meta text-ink-muted">Dashboard Kontrakan Keputih Gg. 2, data contoh Desember 2026.</figcaption>
+                <figcaption class="mt-3 text-meta text-ink-muted">Beranda Kontrakan Keputih Gg. 2, data contoh Desember 2026.</figcaption>
             </figure>
         </section>
 
