@@ -275,7 +275,20 @@ Tampilan HP:
 
 ## Deployment
 
-Proyek ini sudah disiapkan untuk deployment gratis **tanpa kartu kredit** menggunakan **Hugging Face Spaces (Docker)** dan **TiDB Cloud Starter (MySQL)** (serta mendukung **Render** via `render.yaml`).
+Aplikasi online: **https://patungapp-production.up.railway.app** (akun demo sama dengan [`DEMO.md`](DEMO.md)).
+
+### Railway (yang dipakai sekarang)
+
+Satu proyek Railway berisi dua service:
+
+- **PatungApp**: dibangun dari `Dockerfile` repo ini, domain publik diarahkan ke port `7860`, dan volume dipasang di `/var/www/html/storage/app/public` supaya foto nota dan bukti transfer tidak hilang saat redeploy.
+- **MySQL**: template MySQL bawaan Railway. Aplikasi tersambung lewat jaringan internal dengan variabel referensi `DB_HOST=${{MySQL.MYSQLHOST}}`, `DB_PORT=${{MySQL.MYSQLPORT}}`, `DB_DATABASE=${{MySQL.MYSQLDATABASE}}`, `DB_USERNAME=${{MySQL.MYSQLUSER}}`, dan `DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}`.
+
+Variabel lain di service PatungApp sama dengan daftar Hugging Face di bawah (tanpa `MYSQL_ATTR_SSL_CA`), ditambah `PORT=7860` dan `RAILWAY_RUN_UID=0` supaya container bisa menulis ke volume. Migrasi dan data demo dijalankan otomatis oleh `docker/entrypoint.sh` saat container start.
+
+### Alternatif gratis tanpa kartu kredit
+
+Proyek ini juga sudah disiapkan untuk deployment gratis **tanpa kartu kredit** menggunakan **Hugging Face Spaces (Docker)** dan **TiDB Cloud Starter (MySQL)** (serta mendukung **Render** via `render.yaml`).
 
 ### 1. Siapkan database di TiDB Cloud Starter
 
