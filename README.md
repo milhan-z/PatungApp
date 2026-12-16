@@ -264,4 +264,32 @@ Tampilan HP:
 
 ## Deployment
 
-Menyusul. Bagian ini akan berisi langkah deployment dan tautan aplikasi online.
+Proyek ini sudah disiapkan untuk deployment gratis menggunakan **Render (Docker)** dan **TiDB Cloud Starter (MySQL)**.
+
+### 1. Siapkan database di TiDB Cloud Starter
+
+1. Buat akun di [TiDB Cloud](https://tidbcloud.com/) dan buat cluster **Starter (Free Tier)**.
+2. Buat database (misalnya `patungapp`) dan catat kredensial koneksi MySQL dari menu **Connect**: `DB_HOST`, `DB_PORT` (`4000`), `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
+
+### 2. Deploy aplikasi ke Render
+
+1. Push repo ke GitHub.
+2. Di dashboard [Render](https://render.com/), pilih **New +** → **Blueprint** (untuk membaca `render.yaml`) atau **Web Service** dengan runtime **Docker**.
+3. Isi environment variable yang belum disetel (`sync: false` di `render.yaml`):
+   - `APP_KEY`: buat dengan `php artisan key:generate --show` (atau generator base64 32-byte diawali `base64:`).
+   - `APP_URL`: URL aplikasi dari Render (misalnya `https://patungapp.onrender.com`).
+   - `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` dari TiDB Cloud (`DB_PORT=4000` dan `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` sudah disetel di `render.yaml`).
+4. Saat container mulai berjalan, [`docker/entrypoint.sh`](docker/entrypoint.sh) otomatis menjalankan `migrate --force` dan `db:seed --force` (hanya jika tabel `users` masih kosong) sebelum menyalakan Apache.
+
+### 3. Aktifkan Cron Job Keep-Alive
+
+Agar instance gratis Render tidak tertidur setelah 15 menit tanpa trafik, sudah tersedia workflow [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) yang memanggil endpoint `/up` setiap 10 menit:
+
+1. Buka repo GitHub → **Settings** → **Secrets and variables** → **Actions** → tab **Variables**.
+2. Tambahkan repository variable baru bernama `APP_URL` dengan nilai URL Render kamu (contoh: `https://patungapp.onrender.com`).
+
+> **Catatan jadwal:** Jadwal cron di GitHub Actions bisa mengalami delay saat trafik antrean GitHub sedang ramai. Jika butuh interval yang lebih presisi tanpa delay, kamu bisa memakai layanan gratis seperti [cron-job.org](https://cron-job.org/) untuk melakukan HTTP `GET` ke `https://<domain-anda>/up` setiap 10 menit.
+
+### Catatan penyimpanan file (Render Free Tier)
+
+Disk pada paket gratis Render bersifat *ephemeral*: file upload di `storage/app/public` (lampiran nota pengeluaran dan bukti transfer) akan terhapus ketika container restart atau redeploy. Data di database TiDB tetap tersimpan permanen.
