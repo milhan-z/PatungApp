@@ -21,7 +21,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/houses', [HouseController::class, 'index'])->name('houses.index');
     Route::post('/houses', [HouseController::class, 'store'])->name('houses.store');
-    Route::post('/houses/join', [HouseController::class, 'join'])->name('houses.join');
+    Route::post('/houses/join', [HouseController::class, 'join'])->middleware('throttle:10,1')->name('houses.join');
     Route::get('/houses/{house}', [HouseController::class, 'show'])->name('houses.show');
     Route::get('/houses/{house}/settings', [HouseController::class, 'edit'])->name('houses.edit');
     Route::put('/houses/{house}/settings', [HouseController::class, 'update'])->name('houses.update');

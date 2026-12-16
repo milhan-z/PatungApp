@@ -33,7 +33,8 @@ class AccessTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Ringkasan admin');
+            ->assertSee('Ringkasan admin')
+            ->assertSee(route('houses.index'), false);
     }
 
     public function test_guest_is_redirected_to_login(): void

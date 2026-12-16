@@ -111,4 +111,43 @@ class HouseTest extends TestCase
 
         $this->assertFalse($member->isMemberOf($house));
     }
+
+    public function test_only_treasurer_cannot_leave_until_someone_else_is_treasurer(): void
+    {
+        $treasurer = User::factory()->create();
+        $member = User::factory()->create();
+        $house = $this->houseWith($treasurer, $member);
+
+        $this->actingAs($treasurer)->delete(route('houses.members.destroy', [$house, $treasurer]))
+            ->assertSessionHas('error', 'Jadikan anggota lain bendahara dulu, baru kamu bisa keluar.');
+
+        $this->actingAs($treasurer)->patch(route('houses.members.role', [$house, $member]), ['role' => 'bendahara']);
+        $this->actingAs($treasurer)->delete(route('houses.members.destroy', [$house, $treasurer]))->assertRedirect(route('houses.index'));
+
+        $this->assertFalse($treasurer->isMemberOf($house));
+        $this->assertTrue($member->isTreasurerOf($house));
+    }
+
+    public function test_last_member_leaving_deletes_house(): void
+    {
+        $treasurer = User::factory()->create();
+        $house = $this->houseWith($treasurer);
+
+        $this->actingAs($treasurer)->delete(route('houses.members.destroy', [$house, $treasurer]))->assertRedirect(route('houses.index'));
+
+        $this->assertModelMissing($house);
+    }
+
+    public function test_join_attempts_are_rate_limited(): void
+    {
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->actingAs($user)->post(route('houses.join'), ['invite_code' => 'ZZZZZZ'])->assertSessionHasErrors('invite_code');
+        }
+
+        $this->actingAs($user)->post(route('houses.join'), ['invite_code' => 'ZZZZZZ'])
+            ->assertStatus(429)
+            ->assertSee('Terlalu banyak percobaan.');
+    }
 }

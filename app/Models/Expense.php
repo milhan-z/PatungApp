@@ -52,6 +52,17 @@ class Expense extends Model
     }
 
     /**
+     * Anggota yang keluar dari kos saldonya nol. Mengubah atau menghapus pengeluaran yang
+     * melibatkan mereka akan menggeser saldo itu, jadi pengeluaran seperti ini dikunci.
+     */
+    public function involvesFormerMember(): bool
+    {
+        $memberIds = $this->house->members()->pluck('users.id');
+
+        return $this->shares->pluck('user_id')->push($this->paid_by)->diff($memberIds)->isNotEmpty();
+    }
+
+    /**
      * Batas akhir dibuat "kurang dari hari berikutnya" supaya tanggal akhir ikut terhitung
      * baik di MySQL maupun SQLite (yang menyimpan tanggal beserta jamnya).
      */

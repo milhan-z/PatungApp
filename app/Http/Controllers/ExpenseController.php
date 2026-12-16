@@ -162,13 +162,18 @@ class ExpenseController extends Controller
             ->pluck('category_id')
             ->all();
 
-        $copied = DB::transaction(function () use ($sources, $alreadyThisMonth, $house, $user, $thisMonth, $lastMonth) {
+        $memberIds = $house->members()->pluck('users.id');
+
+        $copied = DB::transaction(function () use ($sources, $alreadyThisMonth, $memberIds, $house, $user, $thisMonth, $lastMonth) {
             $copied = collect();
 
             foreach ($sources as $source) {
-                if (in_array($source->category_id, $alreadyThisMonth)) {
+                $participants = $source->shares->pluck('user_id')->intersect($memberIds);
+                if (in_array($source->category_id, $alreadyThisMonth) || ! $memberIds->contains($source->paid_by) || $participants->isEmpty()) {
                     continue;
                 }
+                // Kalau ada peserta yang sudah keluar, bagian lama tidak lagi pas dengan totalnya, jadi dibagi rata ulang.
+                $someoneLeft = $participants->count() < $source->shares->count();
 
                 $date = $thisMonth->copy()->day(min($source->expense_date->day, $thisMonth->daysInMonth));
                 $expense = $this->expenses->create($house, $user, [
@@ -177,8 +182,8 @@ class ExpenseController extends Controller
                     'category_id' => $source->category_id,
                     'paid_by' => $source->paid_by,
                     'expense_date' => $date->isAfter(now()) ? now()->toDateString() : $date->toDateString(),
-                    'split_type' => $source->split_type,
-                    'participants' => $source->shares->pluck('user_id')->all(),
+                    'split_type' => $someoneLeft ? 'equal' : $source->split_type,
+                    'participants' => $participants->values()->all(),
                     'shares' => $source->shares->pluck('amount', 'user_id')->all(),
                 ]);
                 $house->log($user, "{$user->firstName()} menyalin {$expense->title} ".rupiah($expense->amount).' dari bulan lalu');

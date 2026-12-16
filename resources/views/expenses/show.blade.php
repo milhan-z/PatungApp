@@ -1,4 +1,10 @@
-@php $canEdit = auth()->user()->can('update', $expense); @endphp
+@php
+    $editCheck = Gate::inspect('update', $expense);
+    $canEdit = $editCheck->allowed();
+    $lockedByFormerMember = ! $canEdit
+        && (auth()->user()->isTreasurerOf($house) || $expense->created_by === auth()->id())
+        && $expense->involvesFormerMember();
+@endphp
 
 <x-app-layout :title="$expense->title">
     <div class="mx-auto max-w-form">
@@ -49,6 +55,10 @@
         @endif
 
         <p class="mt-8 text-meta text-ink-muted">Dicatat {{ $expense->creator->firstName() }} pada {{ $expense->created_at->translatedFormat('j M Y, H.i') }}</p>
+
+        @if ($lockedByFormerMember)
+            <p class="mt-4 text-meta text-ink-muted">{{ $editCheck->message() }}</p>
+        @endif
 
         @if ($canEdit)
             <div class="mt-4 flex flex-wrap gap-2">

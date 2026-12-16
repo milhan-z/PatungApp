@@ -61,7 +61,7 @@ Nomor dalam kurung merujuk ke ketentuan dosen.
    - Gabung kos: daftar akun baru, masukkan kode `MLY7CQ`.
 9. **Admin (2, 4).** Login sebagai admin: dashboard admin (jumlah pengguna, kos, dan transaksi bulan ini; grafik transaksi per bulan; 5 kategori terbanyak; kos terbaru), CRUD Kategori (menghapus kategori yang dipakai ditolak: "Kategori X dipakai N pengeluaran, jadi tidak bisa dihapus."), Pengguna (nonaktifkan Bima, lalu coba login sebagai Bima: "Akun ini dinonaktifkan admin."; aktifkan lagi), daftar semua kos. User biasa membuka `/admin` mendapat 403.
 10. **Responsif (7).** Buka DevTools, mode HP 375px: sidebar berubah jadi navigasi bawah dengan tombol + di tengah dan menu "Lainnya".
-11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (78 tes lulus).
+11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (84 tes lulus).
 
 ## Penjelasan file penting
 
@@ -102,11 +102,12 @@ Controller tipis: validasi di Form Request (`app/Http/Requests`), otorisasi di P
 ### Lain-lain
 - `database/seeders/DemoSeeder.php`: data demo tiga bulan, tanggal tetap lewat `Carbon::setTestNow`.
 - `routes/web.php`: semua route; pengeluaran memakai `Route::resource(...)->scoped()` supaya pengeluaran kos lain tidak bisa diakses lewat URL.
-- `tests/`: 78 tes (perhitungan saldo dan greedy, hak akses, CRUD, PDF, admin).
+- `tests/`: 84 tes (perhitungan saldo dan greedy, hak akses, CRUD, PDF, admin).
 
 ## Pertanyaan yang mungkin muncul
 
 - **Kenapa saldo tidak disimpan di tabel?** Supaya tidak pernah selisih. Setiap ubah atau hapus pengeluaran langsung tercermin tanpa sinkronisasi.
 - **Kenapa pembayaran harus dikonfirmasi?** Penerima yang tahu uangnya benar-benar masuk. Selama menunggu, saldo belum berubah.
 - **Kalau Rp100.000 dibagi 3?** 33.334, 33.333, 33.333. Rp1 sisanya diberikan ke anggota dengan id terkecil.
+- **Bagaimana kalau ada anggota yang keluar?** Dia hanya bisa keluar kalau saldonya nol. Pengeluaran lama yang melibatkan dia dikunci (tidak bisa diubah atau dihapus), karena mengubahnya akan menggeser saldo orang yang sudah tidak ada. "Salin dari bulan lalu" juga hanya menyalin ke anggota yang masih ada, dan dibagi rata ulang kalau ada yang keluar.
 - **Kenapa admin tidak bisa edit pengeluaran kos?** Admin mengelola aplikasi (kategori, pengguna), bukan isi kos. Hak di dalam kos mengikuti peran di `house_members`.

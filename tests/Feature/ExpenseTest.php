@@ -147,4 +147,62 @@ class ExpenseTest extends TestCase
         $this->assertSame('2026-12-10', $copy->expense_date->toDateString());
         $this->assertSame(2, Expense::count());
     }
+
+    public function test_copy_last_month_leaves_out_former_members(): void
+    {
+        $former = User::factory()->create();
+        $this->house->members()->attach($former->id, ['role' => 'anggota', 'joined_at' => now()]);
+        $cleaning = Category::factory()->create(['name' => 'Kebersihan']);
+
+        $this->travelTo(now()->setDate(2026, 11, 20));
+        $this->actingAs($this->treasurer)->post(route('houses.expenses.store', $this->house), $this->payload([
+            'title' => 'Wifi November',
+            'participants' => [$this->treasurer->id, $this->member->id, $former->id],
+        ]));
+        $this->actingAs($this->treasurer)->post(route('houses.expenses.store', $this->house), $this->payload([
+            'title' => 'Iuran kebersihan November', 'amount' => '50.000', 'category_id' => $cleaning->id, 'paid_by' => $former->id,
+        ]));
+        $this->house->members()->detach($former->id);
+
+        $this->travelTo(now()->setDate(2026, 12, 10));
+        $this->actingAs($this->treasurer)->post(route('houses.expenses.copy', $this->house))->assertSessionHas('success');
+
+        $copy = Expense::firstWhere('title', 'Wifi Desember');
+        $this->assertSame('equal', $copy->split_type);
+        $this->assertEquals([$this->treasurer->id => 150000, $this->member->id => 150000], $copy->shares()->pluck('amount', 'user_id')->all());
+        $this->assertFalse(Expense::where('title', 'Iuran kebersihan Desember')->exists());
+    }
+
+    public function test_expense_with_former_member_is_locked(): void
+    {
+        $former = User::factory()->create();
+        $this->house->members()->attach($former->id, ['role' => 'anggota', 'joined_at' => now()]);
+        $this->actingAs($this->treasurer)->post(route('houses.expenses.store', $this->house), $this->payload([
+            'participants' => [$this->treasurer->id, $this->member->id, $former->id],
+        ]));
+        $expense = Expense::first();
+        $this->house->members()->detach($former->id);
+
+        $this->actingAs($this->treasurer)->delete(route('houses.expenses.destroy', [$this->house, $expense]))->assertForbidden();
+        $this->actingAs($this->treasurer)->get(route('houses.expenses.edit', [$this->house, $expense]))->assertForbidden();
+        $this->actingAs($this->treasurer)->get(route('houses.expenses.show', [$this->house, $expense]))
+            ->assertOk()
+            ->assertSee('melibatkan anggota yang sudah keluar')
+            ->assertDontSee('Hapus pengeluaran');
+        $this->assertSame(1, Expense::count());
+    }
+
+    public function test_updating_expense_replaces_its_shares(): void
+    {
+        $this->actingAs($this->treasurer)->post(route('houses.expenses.store', $this->house), $this->payload());
+        $expense = Expense::first();
+
+        $this->actingAs($this->treasurer)->put(route('houses.expenses.update', [$this->house, $expense]), $this->payload([
+            'amount' => '100.000',
+            'split_type' => 'exact',
+            'shares' => [$this->treasurer->id => '70.000', $this->member->id => '30.000'],
+        ]))->assertRedirect();
+
+        $this->assertEquals([$this->treasurer->id => 70000, $this->member->id => 30000], $expense->shares()->pluck('amount', 'user_id')->all());
+    }
 }

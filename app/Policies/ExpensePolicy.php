@@ -29,9 +29,13 @@ class ExpensePolicy
             return Response::deny('Kamu bukan anggota kos ini.');
         }
 
-        return $user->isTreasurerOf($expense->house) || $expense->created_by === $user->id
-            ? Response::allow()
-            : Response::deny('Hanya bendahara atau pencatatnya yang bisa mengubah pengeluaran ini.');
+        if (! $user->isTreasurerOf($expense->house) && $expense->created_by !== $user->id) {
+            return Response::deny('Hanya bendahara atau pencatatnya yang bisa mengubah pengeluaran ini.');
+        }
+
+        return $expense->involvesFormerMember()
+            ? Response::deny('Pengeluaran ini melibatkan anggota yang sudah keluar, jadi tidak bisa diubah atau dihapus.')
+            : Response::allow();
     }
 
     public function delete(User $user, Expense $expense): Response
