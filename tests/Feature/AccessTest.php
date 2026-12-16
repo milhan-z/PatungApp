@@ -34,7 +34,7 @@ class AccessTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSee('Ringkasan admin')
-            ->assertSee(route('houses.index'), false);
+            ->assertDontSee(route('houses.index').'"', false);
     }
 
     public function test_guest_is_redirected_to_login(): void

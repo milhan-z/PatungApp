@@ -42,6 +42,8 @@ class DemoSeeder extends Seeder
             'raka' => ['Raka Aditya', '081234567893'],
             'sari' => ['Sari Wulandari', '081234567894'],
             'bima' => ['Bima Saputra', '081234567895'],
+            'nadia' => ['Nadia Putri', '081234567896'],
+            'fajar' => ['Fajar Ramadhan', '081234567897'],
         ] as $key => [$name, $phone]) {
             $this->users[$key] = User::forceCreate([
                 'name' => $name,
@@ -127,16 +129,16 @@ class DemoSeeder extends Seeder
             'Mandiri 1400012345678 a.n. Bima Saputra');
 
         $this->at('2026-09-30 12:00');
-        $this->join($house, 'wildan');
+        $this->join($house, 'nadia');
         $this->at('2026-09-30 13:00');
-        $this->join($house, 'raka');
+        $this->join($house, 'fajar');
 
-        $all = ['bima', 'wildan', 'raka'];
+        $all = ['bima', 'nadia', 'fajar'];
 
         foreach ([10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $month => $name) {
             $date = fn (int $day) => sprintf('2026-%02d-%02d', $month, $day);
             $this->expense($house, $date(2), 'bima', 'Wifi', "Wifi {$name}", 150000, $all);
-            $this->expense($house, $date(6), $month === 11 ? 'raka' : 'wildan', 'Listrik', "Token listrik {$name}", [10 => 120000, 11 => 135000, 12 => 105000][$month], $all);
+            $this->expense($house, $date(6), $month === 11 ? 'fajar' : 'nadia', 'Listrik', "Token listrik {$name}", [10 => 120000, 11 => 135000, 12 => 105000][$month], $all);
             $this->expense($house, $date(10), 'bima', 'Air & Galon', 'Isi ulang galon', 21000, $all);
         }
 

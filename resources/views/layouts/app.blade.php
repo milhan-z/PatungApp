@@ -69,11 +69,13 @@
                         </a>
                     </li>
                 @empty
+                    @unless ($adminNav)
                     <li>
                         <a href="{{ route('houses.index') }}" @class(['flex items-center gap-3 rounded-control px-3 py-2 transition-colors duration-150 ease-out focus-ring', 'bg-primary-soft font-semibold text-primary' => request()->routeIs('houses.index'), 'text-ink-muted hover:bg-bg hover:text-ink' => ! request()->routeIs('houses.index')]) @if (request()->routeIs('houses.index')) aria-current="page" @endif>
                             <x-icon name="home" />Kos saya
                         </a>
                     </li>
+                    @endunless
                 @endforelse
             </ul>
 
@@ -176,8 +178,6 @@
                         @foreach ($adminNav as [$label, $icon, $url, $active])
                             <li><a href="{{ $url }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon :name="$icon" />Admin: {{ $label }}</a></li>
                         @endforeach
-                    @elseif ($adminNav)
-                        <li><a href="{{ route('houses.index') }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon name="home" />Kos saya</a></li>
                     @endif
                     <li><a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon name="user" />Profil</a></li>
                     <li>

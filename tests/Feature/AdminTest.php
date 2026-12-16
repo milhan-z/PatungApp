@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Expense;
+use App\Models\House;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,6 +20,24 @@ class AdminTest extends TestCase
         parent::setUp();
 
         $this->admin = User::factory()->admin()->create();
+    }
+
+    public function test_admin_cannot_create_or_join_house(): void
+    {
+        $house = House::factory()->create(['invite_code' => 'ABC123']);
+
+        $this->actingAs($this->admin)->get(route('houses.index'))->assertForbidden();
+        $this->actingAs($this->admin)->post(route('houses.store'), ['name' => 'Kos Admin'])->assertForbidden();
+        $this->actingAs($this->admin)->post(route('houses.join'), ['invite_code' => 'ABC123'])->assertForbidden();
+        $this->actingAs($this->admin)->get(route('houses.show', $house))->assertForbidden();
+
+        $this->assertDatabaseMissing('houses', ['name' => 'Kos Admin']);
+        $this->assertDatabaseMissing('house_members', ['user_id' => $this->admin->id]);
+    }
+
+    public function test_admin_dashboard_redirect_skips_house_pages(): void
+    {
+        $this->actingAs($this->admin)->get(route('dashboard'))->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_admin_creates_category(): void

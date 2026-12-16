@@ -28,7 +28,10 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+if [ "${RESET_DEMO_DATA:-false}" = "true" ]; then
+    # Hanya untuk server demo: kosongkan database lalu isi ulang data demo.
+    php artisan migrate:fresh --seed --force
+elif [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force
 fi
 

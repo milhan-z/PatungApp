@@ -25,11 +25,13 @@ Semua kata sandi: `password`
 |---|---|---|
 | admin@patungapp.test | admin aplikasi | tidak ikut kos |
 | hilman@patungapp.test | bendahara | Kontrakan Keputih Gg. 2 |
-| wildan@patungapp.test | anggota | Keputih Gg. 2 dan Mulyosari Blok C |
+| wildan@patungapp.test | anggota | Keputih Gg. 2 |
 | dimas@patungapp.test | anggota | Keputih Gg. 2 |
-| raka@patungapp.test | anggota | Keputih Gg. 2 dan Mulyosari Blok C |
+| raka@patungapp.test | anggota | Keputih Gg. 2 |
 | sari@patungapp.test | anggota | Keputih Gg. 2 |
 | bima@patungapp.test | bendahara | Kos Mulyosari Blok C |
+| nadia@patungapp.test | anggota | Kos Mulyosari Blok C |
+| fajar@patungapp.test | anggota | Kos Mulyosari Blok C |
 
 Kode undangan: Keputih Gg. 2 = `KPT2AB` (id 1), Mulyosari Blok C = `MLY7CQ` (id 2).
 
@@ -62,9 +64,9 @@ Nomor dalam kurung merujuk ke ketentuan dosen.
    - Pengaturan kos (hanya bendahara): edit info dan rekening, jadikan anggota bendahara, keluarkan anggota. Mengeluarkan anggota yang saldonya belum nol ditolak dengan pesan yang jelas.
    - Hapus kos (hanya bendahara, di bagian bawah Pengaturan kos): pada Keputih Gg. 2 ditolak karena saldo anggota belum nol. Untuk contoh yang berhasil, buat kos baru lalu hapus.
    - Gabung kos: daftar akun baru, masukkan kode `MLY7CQ`.
-9. **Admin (2, 4).** Login sebagai admin: dashboard admin (jumlah pengguna, kos, dan transaksi bulan ini; grafik transaksi per bulan; 5 kategori terbanyak; kos terbaru), CRUD Kategori (menghapus kategori yang dipakai ditolak: "Kategori X dipakai N pengeluaran, jadi tidak bisa dihapus."), Pengguna (nonaktifkan Bima, lalu coba login sebagai Bima: "Akun ini dinonaktifkan admin."; aktifkan lagi), daftar semua kos. User biasa membuka `/admin` mendapat 403.
+9. **Admin (2, 4).** Login sebagai admin: dashboard admin (jumlah pengguna, kos, dan transaksi bulan ini; grafik transaksi per bulan; 5 kategori terbanyak; kos terbaru), CRUD Kategori (menghapus kategori yang dipakai ditolak: "Kategori X dipakai N pengeluaran, jadi tidak bisa dihapus."), Pengguna (nonaktifkan Bima, lalu coba login sebagai Bima: "Akun ini dinonaktifkan admin."; aktifkan lagi), daftar semua kos. User biasa membuka `/admin` mendapat 403. Admin tidak ikut kos: membuka halaman kos atau membuat/gabung kos ditolak 403, tetapi tetap bisa mengunduh PDF laporan dari daftar semua kos.
 10. **Responsif (7).** Buka DevTools, mode HP 375px: sidebar berubah jadi navigasi bawah dengan tombol + di tengah dan menu "Lainnya".
-11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (89 tes lulus).
+11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (91 tes lulus).
 
 ## Penjelasan file penting
 
