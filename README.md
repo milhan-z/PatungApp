@@ -15,7 +15,7 @@ Final Project mata kuliah Pemrograman Berbasis Kerangka Kerja (PBKK) kelas C, Te
 
 - Repositori: https://github.com/milhan-z/PatungApp
 - Aplikasi online: https://patungapp-production.up.railway.app/
-- Video demo dan deployment: menyusul
+- Video demo dan deployment: https://youtu.be/vB9onzucjN0
 
 ## Pemenuhan ketentuan
 
