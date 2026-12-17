@@ -306,15 +306,6 @@ Proyek ini juga sudah disiapkan untuk deployment gratis **tanpa kartu kredit** m
 
 *(Alternatif: file [`render.yaml`](render.yaml) juga tetap tersedia jika ingin deploy ke Render Web Service Docker.)*
 
-### 3. Aktifkan Cron Job Keep-Alive
-
-Agar Space gratis tidak tertidur saat tidak ada trafik, sudah tersedia workflow [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) yang memanggil endpoint `/up` setiap 10 menit:
-
-1. Buka repo GitHub → **Settings** → **Secrets and variables** → **Actions** → tab **Variables**.
-2. Tambahkan repository variable baru bernama `APP_URL` dengan nilai URL aplikasi kamu (contoh: `https://<username>-patungapp.hf.space`).
-
-> **Catatan jadwal:** Jadwal cron di GitHub Actions bisa mengalami delay saat trafik antrean GitHub sedang ramai. Jika butuh interval yang lebih presisi tanpa delay, kamu bisa memakai layanan gratis seperti [cron-job.org](https://cron-job.org/) untuk melakukan HTTP `GET` ke `https://<domain-anda>/up` setiap 10 menit.
-
 ### Catatan penyimpanan file (Container Ephemeral Disk)
 
 Disk container pada paket gratis bersifat *ephemeral*: file upload di `storage/app/public` (lampiran nota pengeluaran dan bukti transfer) akan terhapus ketika container restart atau rebuild. Data di database TiDB tetap tersimpan permanen.
