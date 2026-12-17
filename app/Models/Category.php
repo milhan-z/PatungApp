@@ -13,24 +13,23 @@ class Category extends Model
     protected $fillable = ['name', 'color'];
 
     /**
-     * Emoji penanda kategori, ditebak dari nama supaya kategori buatan admin tetap dapat ikon.
+     * Nama ikon kategori (lihat komponen x-icon), ditebak dari nama supaya kategori buatan admin tetap dapat ikon.
      */
-    public function emoji(): string
+    public function icon(): string
     {
         $name = mb_strtolower($this->name);
 
         foreach ([
-            'listrik' => '⚡', 'wifi' => '📶', 'internet' => '📶', 'galon' => '💧', 'air' => '💧',
-            'gas' => '🔥', 'bersih' => '🧹', 'sampah' => '🧹', 'dapur' => '🛒', 'belanja' => '🛒',
-            'makan' => '🍜', 'aman' => '🛡️', 'laundry' => '🧺', 'cuci' => '🧺', 'sewa' => '🏠',
-            'kos' => '🏠', 'parkir' => '🛵', 'lainnya' => '📦',
-        ] as $keyword => $emoji) {
+            'listrik' => 'bolt', 'wifi' => 'wifi', 'internet' => 'wifi', 'galon' => 'drop', 'air' => 'drop',
+            'gas' => 'fire', 'bersih' => 'trash', 'sampah' => 'trash', 'dapur' => 'cart', 'belanja' => 'cart',
+            'makan' => 'cart', 'sewa' => 'home', 'kos' => 'home',
+        ] as $keyword => $icon) {
             if (str_contains($name, $keyword)) {
-                return $emoji;
+                return $icon;
             }
         }
 
-        return '🧾';
+        return 'receipt';
     }
 
     public function expenses(): HasMany

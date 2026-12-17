@@ -46,7 +46,7 @@
                             <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-meta font-semibold transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2"
                                 :class="categoryId === '{{ $category->id }}' ? 'border-primary bg-primary text-white' : 'border-line bg-surface hover:bg-bg'">
                                 <input type="radio" name="category_id" value="{{ $category->id }}" class="sr-only" x-model="categoryId">
-                                <span aria-hidden="true">{{ $category->emoji() }}</span>{{ $category->name }}
+                                <span class="h-2 w-2 shrink-0 rounded-full ring-1 ring-white/70" style="background-color: {{ $category->color }}" aria-hidden="true"></span>{{ $category->name }}
                             </label>
                         @endforeach
                     </div>

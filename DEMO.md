@@ -66,7 +66,7 @@ Nomor dalam kurung merujuk ke ketentuan dosen.
    - Gabung kos: daftar akun baru, masukkan kode `MLY7CQ`.
 9. **Admin (2, 4).** Login sebagai admin: dashboard admin (jumlah pengguna, kos, dan transaksi bulan ini; grafik transaksi per bulan; 5 kategori terbanyak; kos terbaru), CRUD Kategori (menghapus kategori yang dipakai ditolak: "Kategori X dipakai N pengeluaran, jadi tidak bisa dihapus."), Pengguna (nonaktifkan Bima, lalu coba login sebagai Bima: "Akun ini dinonaktifkan admin."; aktifkan lagi), daftar semua kos. User biasa membuka `/admin` mendapat 403. Admin tidak ikut kos: membuka halaman kos atau membuat/gabung kos ditolak 403, tetapi tetap bisa mengunduh PDF laporan dari daftar semua kos.
 10. **Responsif (7).** Buka DevTools, mode HP 375px: sidebar berubah jadi navigasi bawah dengan tombol + di tengah dan menu "Lainnya".
-11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (91 tes lulus).
+11. **MySQL, MVC, seeder (1, 5, 11, 12).** Tunjukkan `.env` (DB_CONNECTION=mysql), tabel di phpMyAdmin/HeidiSQL, struktur folder di bawah, dan `php artisan test` (94 tes lulus).
 
 ## Penjelasan file penting
 

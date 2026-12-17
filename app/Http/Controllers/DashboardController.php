@@ -15,12 +15,11 @@ class DashboardController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        $houses = $user->houses()->get();
+        // Satu akun hanya ikut satu kos. Yang sudah punya kos langsung ke berandanya.
+        $house = $user->houses()->first();
 
-        if ($houses->count() === 1) {
-            return redirect()->route('houses.show', $houses->first());
-        }
-
-        return redirect()->route('houses.index');
+        return $house
+            ? redirect()->route('houses.show', $house)
+            : redirect()->route('houses.index');
     }
 }

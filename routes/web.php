@@ -11,7 +11,8 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettlementController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'landing')->name('landing');
+// Pengguna yang sudah login langsung dibawa ke berandanya (middleware guest).
+Route::view('/', 'landing')->middleware('guest')->name('landing');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

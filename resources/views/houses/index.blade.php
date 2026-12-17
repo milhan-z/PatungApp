@@ -1,25 +1,5 @@
-<x-app-layout title="Kos saya">
-    <x-page-header title="Kos saya" :subtitle="$houses->isEmpty() ? 'Belum ada kos. Buat satu, atau minta kode undangan ke bendahara.' : null" />
-
-    @if ($houses->isNotEmpty())
-        <ul class="card mb-10 divide-y divide-line">
-            @foreach ($houses as $house)
-                <li>
-                    <a href="{{ route('houses.show', $house) }}" class="flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-150 ease-out hover:bg-bg focus-ring rounded-card">
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate font-semibold">{{ $house->name }}</span>
-                            <span class="block text-meta text-ink-muted">{{ $house->members_count }} anggota · kamu {{ $house->pivot->role }}</span>
-                        </span>
-                        <span class="text-right">
-                            <x-money :amount="$myBalances[$house->id]" signed class="font-semibold" />
-                            <span class="block text-meta text-ink-muted">saldomu</span>
-                        </span>
-                    </a>
-                </li>
-            @endforeach
-        </ul>
-        <h2 class="mb-4 font-bold">Tambah kos lain</h2>
-    @endif
+<x-app-layout title="Mulai">
+    <x-page-header title="Mulai pakai PatungApp" subtitle="Kamu belum tergabung di kos mana pun. Buat kos baru, atau masukkan kode undangan dari bendahara kosmu." />
 
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="card p-6" aria-labelledby="buat-kos">

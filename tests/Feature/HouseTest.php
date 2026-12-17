@@ -64,6 +64,39 @@ class HouseTest extends TestCase
             ->assertSessionHasErrors(['invite_code' => 'Kamu sudah jadi anggota kos ini.']);
     }
 
+    public function test_member_cannot_join_or_create_a_second_house(): void
+    {
+        $user = User::factory()->create();
+        $first = $this->houseWith(User::factory()->create(), $user);
+        $second = $this->houseWith(User::factory()->create());
+
+        $this->actingAs($user)->post('/houses/join', ['invite_code' => $second->invite_code])
+            ->assertRedirect(route('houses.show', $first))
+            ->assertSessionHas('error');
+        $this->actingAs($user)->post('/houses', ['name' => 'Kos Kedua'])
+            ->assertRedirect(route('houses.show', $first));
+
+        $this->assertFalse($user->isMemberOf($second));
+        $this->assertDatabaseMissing('houses', ['name' => 'Kos Kedua']);
+        $this->assertSame(1, $user->houses()->count());
+    }
+
+    public function test_member_goes_straight_to_house_home(): void
+    {
+        $user = User::factory()->create();
+        $house = $this->houseWith(User::factory()->create(), $user);
+
+        $this->actingAs($user)->get('/dashboard')->assertRedirect(route('houses.show', $house));
+        $this->actingAs($user)->get('/houses')->assertRedirect(route('houses.show', $house));
+        $this->actingAs($user)->get('/')->assertRedirect(route('dashboard'));
+    }
+
+    public function test_user_without_house_sees_start_page(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/houses')
+            ->assertOk()->assertSee('Buat kos baru')->assertSee('Gabung pakai kode');
+    }
+
     public function test_member_sees_dashboard(): void
     {
         $user = User::factory()->create();

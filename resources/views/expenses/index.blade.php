@@ -35,7 +35,7 @@
             @foreach ($categories as $category)
                 <label @class(['inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-meta font-semibold transition-colors duration-150 ease-out has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary', 'border-primary bg-primary text-white' => $activeCategory == $category->id, 'border-line bg-surface hover:bg-bg' => $activeCategory != $category->id])>
                     <input type="radio" name="category" value="{{ $category->id }}" class="sr-only" @checked($activeCategory == $category->id)>
-                    <span aria-hidden="true">{{ $category->emoji() }}</span>{{ $category->name }}
+                    <span class="h-2 w-2 shrink-0 rounded-full ring-1 ring-white/70" style="background-color: {{ $category->color }}" aria-hidden="true"></span>{{ $category->name }}
                 </label>
             @endforeach
             @if ($hasFilters)

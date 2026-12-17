@@ -21,20 +21,26 @@ class HouseController extends Controller
     {
     }
 
-    public function index(Request $request): View
+    /**
+     * Halaman awal untuk pengguna yang belum punya kos: buat kos baru atau gabung pakai kode.
+     * Pengguna yang sudah punya kos langsung dibawa ke beranda kosnya.
+     */
+    public function index(Request $request): View|RedirectResponse
     {
-        $houses = $request->user()->houses()->withCount('members')->orderBy('name')->get();
+        if ($house = $request->user()->houses()->first()) {
+            return redirect()->route('houses.show', $house);
+        }
 
-        $myBalances = $houses->mapWithKeys(fn (House $house) => [
-            $house->id => $this->balances->balancesFor($house)[$request->user()->id] ?? 0,
-        ]);
-
-        return view('houses.index', compact('houses', 'myBalances'));
+        return view('houses.index');
     }
 
     public function store(StoreHouseRequest $request): RedirectResponse
     {
         $user = $request->user();
+
+        if ($redirect = $this->alreadyInHouse($request)) {
+            return $redirect;
+        }
 
         $house = DB::transaction(function () use ($request, $user) {
             $house = House::create([
@@ -56,6 +62,10 @@ class HouseController extends Controller
     public function join(JoinHouseRequest $request): RedirectResponse
     {
         $user = $request->user();
+
+        if ($redirect = $this->alreadyInHouse($request)) {
+            return $redirect;
+        }
         $house = $request->house();
 
         $house->members()->attach($user->id, ['role' => 'anggota', 'joined_at' => now()]);
@@ -151,5 +161,20 @@ class HouseController extends Controller
         session()->forget('current_house_id');
 
         return redirect()->route('houses.index')->with('success', "{$name} beserta semua datanya sudah dihapus.");
+    }
+
+    /**
+     * Satu akun hanya untuk satu kos. Kalau mau pindah, keluar dulu lewat Pengaturan kos.
+     */
+    private function alreadyInHouse(Request $request): ?RedirectResponse
+    {
+        $house = $request->user()->houses()->first();
+
+        if (! $house) {
+            return null;
+        }
+
+        return redirect()->route('houses.show', $house)
+            ->with('error', "Kamu sudah tergabung di {$house->name}. Satu akun hanya untuk satu kos, jadi keluar dulu lewat Pengaturan kos kalau mau pindah.");
     }
 }

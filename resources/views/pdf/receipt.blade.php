@@ -23,7 +23,7 @@
         .rows td.value { border-bottom: 0.6pt dotted #8A867F; }
         .words { background: #F1F4F2; font-style: italic; font-weight: bold; padding: 4pt 6pt !important; }
         .foot td { border: none; padding: 0; vertical-align: bottom; }
-        .amount { display: inline-block; border: 1.2pt solid #1F3A32; border-left-width: 5pt; padding: 6pt 12pt; font-size: 16pt; font-weight: bold; }
+        .amount { display: inline-block; border: 1.2pt solid #1F3A32; padding: 6pt 12pt; font-size: 16pt; font-weight: bold; }
         .stamp { display: inline-block; border: 1.6pt solid #2F6340; color: #2F6340; font-weight: bold; font-size: 11pt; letter-spacing: 2pt; padding: 2pt 8pt; transform: rotate(-8deg); }
         .sign { text-align: center; width: 42%; }
         .signname { font-weight: bold; border-top: 0.6pt solid #1C1B19; padding-top: 2pt; margin-top: 2pt; }

@@ -74,7 +74,7 @@ Pengguna sasaran: penghuni kos dan kontrakan (18 sampai 25 tahun) yang membuka a
 
 - **Beranda** dibuka dengan sapaan "Hai, {nama}" dan kartu saldo hijau tua beserta tombol bayar atau ingatkan lewat WhatsApp. Ringkasan bulan tampil dalam satu kartu tiga kolom.
 - **Bentuk lembut tanpa hiasan**: kartu bersudut 16 px dengan garis tepi tipis, tombol berbentuk pil. Tidak ada gradasi, efek kaca buram, atau animasi hiasan.
-- **Avatar dan emoji**: tiap anggota punya avatar inisial berwarna tetap, tiap kategori punya emoji (`Category::emoji()`). Emoji tidak dipakai di tempat lain.
+- **Avatar dan ikon kategori**: tiap anggota punya avatar inisial berwarna tetap, tiap kategori punya ikon garis dari set Heroicons yang sama dengan menu (`Category::icon()`) dan titik warna kategorinya.
 - **Warna** diambil dari logo: hijau tua `#1F3A32` dan aksen emas `#D19A35`. Saldo memakai `#0F7A6C` (positif) dan `#C2410C` (negatif), lolos kontras WCAG 4,5:1 dan tetap bisa dibedakan oleh penderita buta warna merah-hijau (`docs/desain/cek_warna.py`, `docs/desain/palet-warna.png`).
 - **Tidak hanya warna**: saldo punya tanda +/− dan label ("akan menerima", "perlu bayar", "lunas"), badge status punya ikon jam, centang, atau silang.
 - **Teks** memakai "kamu", kalimat pendek, dan tombol berupa kata kerja ("Catat pengeluaran", "Kirim untuk dikonfirmasi").
@@ -101,7 +101,7 @@ app/
 database/migrations/    struktur tabel
 database/seeders/       kategori dan data demo
 resources/views/        Blade (halaman, komponen, PDF)
-tests/                  91 tes fitur dan unit
+tests/                  94 tes fitur dan unit
 ```
 
 ## Basis data
@@ -219,7 +219,7 @@ Aset CSS/JS sudah ada di `public/build`. `npm install` dan `npm run build` hanya
 php artisan test
 ```
 
-Hasil terakhir: 91 tes lulus, 242 assertion. Tes memakai SQLite in-memory sehingga tidak menyentuh database lokal.
+Hasil terakhir: 94 tes lulus, 259 assertion. Tes memakai SQLite in-memory sehingga tidak menyentuh database lokal.
 
 | File | Jumlah | Yang diuji |
 |---|---|---|
@@ -227,7 +227,7 @@ Hasil terakhir: 91 tes lulus, 242 assertion. Tes memakai SQLite in-memory sehing
 | `Feature/BalanceServiceTest` | 5 | Saldo kos 4 orang; pembayaran menunggu/ditolak tidak mengubah saldo |
 | `Feature/ExpenseTest` | 12 | CRUD pengeluaran, validasi total bagian dan tanggal, cari dan filter, salin bulan lalu, pengeluaran mantan anggota dikunci |
 | `Feature/SettlementTest` | 6 | Catat pembayaran dengan bukti, hanya penerima yang menjawab, batal selama menunggu |
-| `Feature/HouseTest` | 15 | Buat, gabung, pengaturan, keluarkan anggota, hapus kos |
+| `Feature/HouseTest` | 18 | Buat, gabung, satu akun satu kos, langsung ke beranda, pengaturan, keluarkan anggota, hapus kos |
 | `Feature/AccessTest` | 8 | 403 untuk non-anggota dan non-admin, tamu diarahkan ke login, akun nonaktif, arah login sesuai role |
 | `Feature/AdminTest` | 11 | Kategori, nonaktifkan pengguna, daftar kos, admin tidak bisa membuat atau gabung kos |
 | `Feature/ReportTest` | 5 | PDF laporan bulanan, kuitansi hanya untuk pembayaran diterima, hak unduh laporan |

@@ -34,24 +34,8 @@
             <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-title font-bold tracking-tight focus-ring rounded-sm"><x-logo class="h-6 w-6 shrink-0 text-primary" />PatungApp</a>
         </div>
 
-        @if ($navHouses->isNotEmpty())
-            <div class="px-3 pb-3" x-data="{ open: false }" @click.outside="open = false">
-                @if ($navHouses->count() > 1)
-                    <button type="button" @click="open = !open" :aria-expanded="open"
-                        class="flex w-full items-center justify-between gap-2 rounded-control bg-bg px-3 py-2.5 text-left hover:bg-primary-soft focus-ring">
-                        <span class="truncate font-semibold">{{ $currentHouse->name }}</span>
-                        <x-icon name="chevron-down" class="h-4 w-4 text-ink-muted" />
-                    </button>
-                    <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="card absolute left-3 right-3 z-40 mt-1 py-1">
-                        @foreach ($navHouses as $navHouse)
-                            <a href="{{ route('houses.show', $navHouse) }}" class="block truncate px-3 py-2 hover:bg-bg {{ $navHouse->is($currentHouse) ? 'font-semibold' : '' }}">{{ $navHouse->name }}</a>
-                        @endforeach
-                        <a href="{{ route('houses.index') }}" class="block border-t border-line px-3 py-2 text-meta text-ink-muted hover:bg-bg">Buat atau gabung kos lain</a>
-                    </div>
-                @else
-                    <a href="{{ route('houses.index') }}" class="block truncate rounded-control bg-bg px-3 py-2.5 font-semibold hover:bg-primary-soft focus-ring" title="Lihat semua kos">{{ $currentHouse->name }}</a>
-                @endif
-            </div>
+        @if ($currentHouse)
+            <p class="mx-3 mb-3 truncate rounded-control bg-bg px-3 py-2.5 font-semibold" title="{{ $currentHouse->name }}">{{ $currentHouse->name }}</p>
         @endif
 
         @if ($currentHouse)
@@ -72,7 +56,7 @@
                     @unless ($adminNav)
                     <li>
                         <a href="{{ route('houses.index') }}" @class(['flex items-center gap-3 rounded-control px-3 py-2 transition-colors duration-150 ease-out focus-ring', 'bg-primary-soft font-semibold text-primary' => request()->routeIs('houses.index'), 'text-ink-muted hover:bg-bg hover:text-ink' => ! request()->routeIs('houses.index')]) @if (request()->routeIs('houses.index')) aria-current="page" @endif>
-                            <x-icon name="home" />Kos saya
+                            <x-icon name="home" />Mulai
                         </a>
                     </li>
                     @endunless
@@ -112,7 +96,7 @@
 
     {{-- Bar atas HP --}}
     <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4 lg:hidden">
-        <a href="{{ $currentHouse ? route('houses.index') : route('dashboard') }}" class="flex min-w-0 items-center gap-2 font-bold focus-ring rounded-sm">
+        <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2 font-bold focus-ring rounded-sm">
             @if ($currentHouse)
                 <x-logo class="h-5 w-5 shrink-0 text-primary" /><span class="truncate">{{ $currentHouse->name }}</span>
             @else
@@ -150,7 +134,7 @@
                         <li><a href="{{ $url }}" @class(['flex h-full flex-col items-center justify-center gap-0.5 text-xs focus-ring', 'font-semibold text-primary' => $active, 'text-ink-muted' => ! $active])><x-icon :name="$icon" />{{ $label }}</a></li>
                     @endforeach
                 @else
-                    <li class="col-span-4"><a href="{{ route('houses.index') }}" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-primary focus-ring"><x-icon name="home" />Kos saya</a></li>
+                    <li class="col-span-4"><a href="{{ route('houses.index') }}" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-primary focus-ring"><x-icon name="home" />Mulai</a></li>
                 @endif
                 <li>
                     <button type="button" @click="more = true" class="relative flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs text-ink-muted focus-ring" :aria-expanded="more">
@@ -173,12 +157,6 @@
                     @foreach (array_slice($houseNav, 3) as [$label, $icon, $url, $active])
                         <li><a href="{{ $url }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg {{ $active ? 'font-semibold text-primary' : '' }}"><x-icon :name="$icon" />{{ $label }}{!! $badge($label) !!}</a></li>
                     @endforeach
-                    @if ($currentHouse)
-                        <li><a href="{{ route('houses.index') }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon name="building" />Ganti atau gabung kos</a></li>
-                        @foreach ($adminNav as [$label, $icon, $url, $active])
-                            <li><a href="{{ $url }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon :name="$icon" />Admin: {{ $label }}</a></li>
-                        @endforeach
-                    @endif
                     <li><a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-control px-3 py-3 hover:bg-bg"><x-icon name="user" />Profil</a></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">

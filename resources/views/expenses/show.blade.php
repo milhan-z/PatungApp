@@ -11,7 +11,7 @@
         <a href="{{ route('houses.expenses.index', [$house, 'month' => $expense->expense_date->format('Y-m')]) }}" class="link inline-block py-1 text-meta">Kembali ke pengeluaran</a>
 
         <section class="card mt-4 p-6">
-            <x-category-icon :category="$expense->category" class="mb-4 !h-14 !w-14 !text-3xl" />
+            <x-category-icon :category="$expense->category" class="mb-4 !h-14 !w-14" />
             <p class="text-figure font-extrabold money">{{ rupiah($expense->amount) }}</p>
             <h1 class="mt-1 text-title font-bold break-words">{{ $expense->title }}</h1>
             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted">
