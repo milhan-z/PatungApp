@@ -29,7 +29,7 @@
 
         <section class="card p-6" aria-labelledby="kode-undangan">
             <h2 id="kode-undangan" class="font-bold">Kode undangan</h2>
-            <p class="mt-1 text-meta text-ink-muted">Teman kos memasukkan kode ini di halaman Kos saya.</p>
+            <p class="mt-1 text-meta text-ink-muted">Teman kos memasukkan kode ini setelah mendaftar di PatungApp.</p>
             <p class="mt-4 font-mono text-figure font-bold tracking-[0.2em]">{{ $house->invite_code }}</p>
             <div class="mt-4 flex flex-wrap gap-2" x-data="copyText(@js($house->invite_code))">
                 <x-button type="button" variant="secondary" size="sm" @click="copy">
