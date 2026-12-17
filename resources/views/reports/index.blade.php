@@ -50,12 +50,14 @@
         <section aria-labelledby="per-anggota" class="min-w-0">
             <h2 id="per-anggota" class="mb-3 font-bold">Per anggota</h2>
             <div class="card relative overflow-x-auto">
-                <table class="w-full min-w-[420px] text-left">
+                <table class="w-full min-w-[640px] text-left">
                     <thead class="border-b border-line text-meta text-ink-muted">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-semibold">Nama</th>
+                            <th scope="col" class="px-5 py-3 text-right font-semibold">Saldo awal</th>
                             <th scope="col" class="px-5 py-3 text-right font-semibold">Menalangi</th>
                             <th scope="col" class="px-5 py-3 text-right font-semibold">Bagian</th>
+                            <th scope="col" class="px-5 py-3 text-right font-semibold">Bayar/terima</th>
                             <th scope="col" class="px-5 py-3 text-right font-semibold">Saldo akhir</th>
                         </tr>
                     </thead>
@@ -63,15 +65,17 @@
                         @foreach ($memberRows as $row)
                             <tr>
                                 <td class="px-5 py-3">{{ $row['name'] }}</td>
+                                <td class="px-5 py-3 text-right"><x-money :amount="$row['opening']" signed /></td>
                                 <td class="px-5 py-3 text-right"><x-money :amount="$row['paid']" /></td>
                                 <td class="px-5 py-3 text-right"><x-money :amount="$row['share']" /></td>
+                                <td class="px-5 py-3 text-right"><x-money :amount="$row['settled']" signed /></td>
                                 <td class="px-5 py-3 text-right"><x-money :amount="$row['balance']" signed class="font-semibold" /></td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
-            <p class="mt-2 text-meta text-ink-muted">Saldo akhir dihitung sampai akhir {{ $month->translatedFormat('F Y') }}, termasuk pembayaran yang sudah diterima.</p>
+            <p class="mt-2 text-meta text-ink-muted">Saldo akhir = saldo awal + menalangi &minus; bagian + bayar/terima, dihitung sampai akhir {{ $month->translatedFormat('F Y') }}. Bayar/terima hanya menghitung pembayaran yang sudah diterima.</p>
         </section>
     </div>
 </x-app-layout>

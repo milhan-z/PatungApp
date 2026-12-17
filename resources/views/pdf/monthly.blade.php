@@ -79,12 +79,13 @@
     <h2>Per anggota</h2>
     <table>
         <thead>
-            <tr><th>Nama</th><th class="num">Menalangi</th><th class="num">Bagian</th><th class="num">Bayar/terima</th><th class="num">Saldo akhir</th></tr>
+            <tr><th>Nama</th><th class="num">Saldo awal</th><th class="num">Menalangi</th><th class="num">Bagian</th><th class="num">Bayar/terima</th><th class="num">Saldo akhir</th></tr>
         </thead>
         <tbody>
             @foreach ($memberRows as $row)
                 <tr>
                     <td>{{ $row['name'] }}</td>
+                    <td class="num">{{ rupiah($row['opening'], true) }}</td>
                     <td class="num">{{ rupiah($row['paid']) }}</td>
                     <td class="num">{{ rupiah($row['share']) }}</td>
                     <td class="num">{{ rupiah($row['settled'], true) }}</td>
@@ -93,7 +94,7 @@
             @endforeach
         </tbody>
     </table>
-    <p class="muted" style="margin-top: 4pt; font-size: 8pt">Bayar/terima hanya menghitung pembayaran yang sudah dikonfirmasi. Saldo akhir positif berarti anggota lain berutang kepadanya, negatif berarti ia perlu membayar.</p>
+    <p class="muted" style="margin-top: 4pt; font-size: 8pt">Saldo akhir = saldo awal + menalangi &minus; bagian + bayar/terima. Saldo awal adalah saldo sampai akhir bulan sebelumnya. Bayar/terima hanya menghitung pembayaran yang sudah dikonfirmasi. Saldo akhir positif berarti anggota lain berutang kepadanya, negatif berarti ia perlu membayar.</p>
 
     <h2>Saran pelunasan per akhir periode</h2>
     @if ($suggestions->isEmpty())

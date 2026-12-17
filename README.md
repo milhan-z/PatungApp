@@ -101,7 +101,7 @@ app/
 database/migrations/    struktur tabel
 database/seeders/       kategori dan data demo
 resources/views/        Blade (halaman, komponen, PDF)
-tests/                  94 tes fitur dan unit
+tests/                  95 tes fitur dan unit
 ```
 
 ## Basis data
@@ -219,7 +219,7 @@ Aset CSS/JS sudah ada di `public/build`. `npm install` dan `npm run build` hanya
 php artisan test
 ```
 
-Hasil terakhir: 94 tes lulus, 259 assertion. Tes memakai SQLite in-memory sehingga tidak menyentuh database lokal.
+Hasil terakhir: 95 tes lulus, 262 assertion. Tes memakai SQLite in-memory sehingga tidak menyentuh database lokal.
 
 | File | Jumlah | Yang diuji |
 |---|---|---|
@@ -230,7 +230,7 @@ Hasil terakhir: 94 tes lulus, 259 assertion. Tes memakai SQLite in-memory sehing
 | `Feature/HouseTest` | 18 | Buat, gabung, satu akun satu kos, langsung ke beranda, pengaturan, keluarkan anggota, hapus kos |
 | `Feature/AccessTest` | 8 | 403 untuk non-anggota dan non-admin, tamu diarahkan ke login, akun nonaktif, arah login sesuai role |
 | `Feature/AdminTest` | 11 | Kategori, nonaktifkan pengguna, daftar kos, admin tidak bisa membuat atau gabung kos |
-| `Feature/ReportTest` | 5 | PDF laporan bulanan, kuitansi hanya untuk pembayaran diterima, hak unduh laporan |
+| `Feature/ReportTest` | 6 | PDF laporan bulanan, baris per anggota bisa dijumlah, kuitansi hanya untuk pembayaran diterima, hak unduh laporan |
 | `Feature/PageTest` | 4 | Halaman utama, halaman login dan pesan error berbahasa Indonesia |
 | `Feature/Auth/*`, `ProfileTest` | 21 | Login, register, reset kata sandi, profil |
 

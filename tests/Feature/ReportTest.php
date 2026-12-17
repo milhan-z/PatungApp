@@ -35,6 +35,26 @@ class ReportTest extends TestCase
         ]);
     }
 
+    public function test_member_rows_add_up_with_previous_month_balance(): void
+    {
+        $other = $this->house->members()->where('users.id', '!=', $this->member->id)->first();
+
+        // Pengeluaran bulan lalu membuat saldo awal bulan ini tidak nol.
+        app(ExpenseService::class)->create($this->house, $this->member, [
+            'title' => 'Listrik', 'amount' => 100000, 'category_id' => Category::factory()->create()->id,
+            'paid_by' => $this->member->id, 'expense_date' => now()->subMonthNoOverflow()->startOfMonth()->toDateString(),
+            'split_type' => 'equal', 'participants' => [$this->member->id, $other->id],
+        ]);
+
+        $report = app(\App\Services\MonthlyReport::class)->build($this->house, now()->startOfMonth());
+        $row = $report['memberRows']->firstWhere('name', $this->member->name);
+
+        $this->assertSame(50000, $row['opening']);
+        foreach ($report['memberRows'] as $r) {
+            $this->assertSame($r['balance'], $r['opening'] + $r['paid'] - $r['share'] + $r['settled'], $r['name']);
+        }
+    }
+
     public function test_monthly_pdf_downloads(): void
     {
         $month = now()->format('Y-m');

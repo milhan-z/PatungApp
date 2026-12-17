@@ -33,10 +33,14 @@ class MonthlyReport
         ]);
 
         $period = $this->balances->periodSummary($house, $from, $to);
+        // Saldo awal = saldo sampai akhir bulan sebelumnya, supaya tiap baris bisa dijumlah:
+        // saldo awal + menalangi - bagian + bayar/terima = saldo akhir.
+        $opening = $this->balances->balancesFor($house, $from->copy()->subDay());
         $closing = $this->balances->balancesFor($house, $to);
 
         $memberRows = $members->map(fn ($member) => [
             'name' => $member->name,
+            'opening' => $opening[$member->id] ?? 0,
             'paid' => $period[$member->id]['paid'] ?? 0,
             'share' => $period[$member->id]['share'] ?? 0,
             'settled' => ($period[$member->id]['sent'] ?? 0) - ($period[$member->id]['received'] ?? 0),
